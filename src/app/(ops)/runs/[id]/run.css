@@ -1,0 +1,53 @@
+/* One run: its way down the left side, the work and the choice next to it. */
+
+.back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; color: var(--ink-3); }
+.back:hover { color: var(--ink); }
+.claim { white-space: nowrap; }
+.run { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 40px; margin-top: 30px; }
+
+.way li { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; column-gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); line-height: 1.35; }
+.way li:first-child { border-top: 0; }
+.way svg { color: var(--ink-3); }
+.way small { grid-column: 2; margin-top: 2px; }
+.way [data-state="ahead"] { color: var(--ink-3); }
+.way [data-state="waiting"] :is(span, svg) { color: var(--orange); }
+.way [data-state="failed"] :is(small, svg) { color: var(--red); }
+
+.run-work { padding: 32px 36px 34px; }
+.finding { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px 52px; }
+.finding h2 { margin-bottom: 8px; font-size: 15px; font-weight: 400; color: var(--ink-3); }
+.sources { display: grid; gap: 30px; }
+.source { font-size: 22px; line-height: 1.45; letter-spacing: -0.02em; text-wrap: pretty; }
+.source li + li { margin-top: 12px; }
+.source mark { background: none; color: var(--orange); }
+.answer { margin-bottom: 14px; font-size: 22px; line-height: 1.45; letter-spacing: -0.02em; }
+.answer ~ p, .questions { color: var(--ink-2); }
+.questions li { margin-top: 10px; }
+.letter { white-space: pre-line; }
+.facts > div { display: grid; grid-template-columns: 124px minmax(0, 1fr); padding: 9px 0; }
+.facts > div:first-child { padding-top: 0; }
+.facts dt { color: var(--ink-3); }
+.facts dd::first-letter { text-transform: uppercase; }
+.run-paid { margin-top: 28px; font-size: 32px; letter-spacing: -0.04em; }
+
+.decide { display: grid; gap: 12px; max-width: 620px; margin-top: 32px; }
+.decide:first-child { margin-top: 0; }
+.amount { display: grid; gap: 6px; }
+.amount span { display: flex; align-items: center; padding: 0 12px; border-radius: 12px; background: var(--well); font-size: 20px; }
+.amount input { width: 100%; height: 46px; border: 0; outline: 0; background: none; }
+
+.run-history { margin-top: 24px; padding-inline: 36px; }
+.run-history li { display: grid; grid-template-columns: 138px minmax(0, 1fr); gap: 16px; padding: 10px 0; }
+.run-history time { color: var(--ink-3); }
+.run-history small { display: block; }
+.run-history > p { color: var(--ink-3); }
+
+@media (max-width: 860px) {
+  .run { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 0; }
+  /* The work comes first on a phone, the way there after it. */
+  .way { order: 1; padding-inline: 18px; }
+  .run-work { padding: 22px 18px; }
+  .finding { grid-template-columns: minmax(0, 1fr); }
+  .run-history { padding-inline: 18px; }
+  .run-history li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+}

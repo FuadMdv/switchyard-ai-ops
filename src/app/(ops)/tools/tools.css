@@ -1,0 +1,30 @@
+/* Tools: one column of large names. The open one becomes a card with how its calls went. */
+
+.tools > li { border-radius: 18px; }
+.tools > li[data-open] { margin-block: 6px 14px; background: #18181a; box-shadow: var(--edge); }
+.tools button { display: flex; align-items: baseline; justify-content: space-between; gap: 20px; width: 100%; padding: 22px 36px; border: 0; background: none; text-align: left; }
+.tools h2 { display: flex; align-items: center; gap: 14px; font-size: 26px; font-weight: 400; letter-spacing: -0.035em; color: var(--ink-2); }
+.tools button:hover h2, .tools [data-open] h2 { color: var(--ink); }
+.tools [data-open] h2 { font-size: 34px; font-weight: 500; }
+.tools button span { color: var(--ink-3); white-space: nowrap; }
+.tools button [data-reach="pays"] { color: var(--orange); }
+.tools li > div { padding: 0 36px 34px; }
+.tools li > div > p:first-child { margin-top: -12px; font-size: 18px; color: var(--ink-2); }
+
+.calls { display: flex; gap: 44px; margin-top: 26px; color: var(--ink-2); }
+.calls b { margin-right: 4px; font-size: 44px; line-height: 1.1; letter-spacing: -0.05em; color: var(--ink); }
+.calls p + p b { color: var(--red); }
+.tools dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 48px; margin-top: 30px; }
+.tools dt { color: var(--ink-3); }
+.tools dd a { display: block; }
+.tools dd a:hover { color: var(--orange); }
+.tools dd::first-letter { text-transform: uppercase; }
+
+@media (max-width: 860px) {
+  .tools button { flex-direction: column; gap: 2px; padding: 16px 18px; }
+  .tools h2 { font-size: 22px; }
+  .tools [data-open] h2 { font-size: 28px; }
+  .tools li > div { padding: 0 18px 24px; }
+  .tools li > div > p:first-child { margin-top: 0; }
+  .tools dl { grid-template-columns: minmax(0, 1fr); }
+}

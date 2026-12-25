@@ -1,0 +1,39 @@
+/* Processes: the steps of the chosen process, and its limits in one line. */
+
+.process-steps { margin-top: 18px; padding: 8px 36px 12px; }
+.step-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.step-table :is(th, td) { padding: 14px 24px 14px 0; text-align: left; }
+.step-table th { padding-block: 12px; font-size: 15px; font-weight: 400; color: var(--ink-3); }
+.step-table th:nth-child(1) { width: 32%; }
+.step-table th:nth-child(2) { width: 16%; }
+.step-table :is(th, td):last-child { width: 90px; padding-right: 0; text-align: right; }
+.step-table td { border-top: 1px solid var(--line); color: var(--ink-2); }
+.step-table td:first-child { font-size: 18px; color: var(--ink); }
+.step-table td span { display: flex; align-items: center; gap: 14px; }
+.step-table svg { color: var(--ink-3); }
+.step-table b { font-weight: 400; color: var(--ink-3); }
+.step-table td:last-child { color: var(--ink-3); font-size: 20px; }
+.step-table td[data-busy], .step-table [data-kind="approval"] svg { color: var(--orange); }
+
+.process-below { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 72px; padding: 28px 36px 0; }
+.process-below p { max-width: 24em; font-size: 18px; line-height: 1.45; color: var(--ink-2); }
+.process-below dl { display: flex; gap: 48px; }
+.process-below dt { color: var(--ink-3); }
+.process-below dd { margin-top: 2px; font-size: 26px; letter-spacing: -0.035em; }
+.process-below details { grid-column: 1 / -1; }
+
+@media (max-width: 1100px) {
+  .process-below { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .process-steps { padding: 4px 18px; }
+  .step-table thead { display: none; }
+  .step-table, .step-table tbody { display: block; }
+  .step-table tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .step-table tr:first-child { border-top: 0; }
+  .step-table td, .step-table td:last-child { width: auto; padding: 0; border: 0; }
+  .step-table td:nth-child(2) { grid-row: 2; padding-left: 34px; color: var(--ink-3); }
+  .step-table td:nth-child(3) { display: none; }
+  .process-below { padding-inline: 18px; }
+  .process-below dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+}

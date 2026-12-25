@@ -1,0 +1,91 @@
+/* Colors, type and the controls every page shares. */
+
+@font-face { font-family: "Geist"; src: url("/fonts/geist-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Geist Mono"; src: url("/fonts/geist-mono-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  /* Four surfaces, from the floor up. */
+  --ground: #0b0b0c;
+  --card: #18181a;
+  --card-hover: #242427;
+  --solid: #3a3a3e;
+  /* A field is sunk into its card. */
+  --well: #0f0f10;
+  --line: #2a2a2d;
+  --track: #46464b;
+  --ink: #f6f6f7;
+  --ink-2: #bdbdc3;
+  --ink-3: #96969d;
+  --orange: #ff6a13;
+  --orange-ink: #1c0a00;
+  --green: #62c894;
+  --red: #f5453f;
+  --mono: "Geist Mono", ui-monospace, monospace;
+  /* The top edge catches a little light, which is what gives the surfaces their depth. */
+  --edge: inset 0 1px 0 rgb(255 255 255 / 0.08), inset 0 0 0 1px rgb(255 255 255 / 0.035);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.45 "Geist", system-ui, sans-serif; letter-spacing: -0.006em; -webkit-font-smoothing: antialiased; }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; text-decoration: none; }
+h1, h2, h3, p, ul, ol, dl, dd, blockquote, pre { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+b, h2, h3 { font-weight: 500; }
+small { font-size: 14px; color: var(--ink-3); }
+svg.lucide { width: 18px; height: 18px; flex: none; stroke-width: 1.75; }
+:focus-visible { outline: 2px solid var(--ink-2); outline-offset: 2px; }
+
+.mono { font-family: var(--mono); font-size: 15px; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+.num { text-align: right; }
+.accent { color: var(--orange); }
+.quiet { color: var(--ink-3); }
+.bad { color: var(--red); }
+
+.card { border-radius: 18px; background: #18181a; box-shadow: var(--edge); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--card-hover); box-shadow: var(--edge); font-weight: 500; white-space: nowrap; }
+.btn:hover:not(:disabled) { background: var(--solid); }
+.btn:disabled { color: var(--ink-3); cursor: not-allowed; }
+.btn-primary:not(:disabled) { background: var(--orange); color: var(--orange-ink); }
+.btn-primary:hover:not(:disabled) { background: #ff8238; }
+.icon-btn { display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 10px; background: none; color: var(--ink-2); }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.input { width: 100%; height: 46px; padding: 0 14px; border: 1px solid #38383c; border-radius: 12px; background: var(--well); }
+.input[aria-invalid] { border-color: var(--red); }
+.input::placeholder { color: var(--ink-3); }
+
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+.tabs :is(a, button) { display: inline-flex; flex: none; align-items: center; gap: 7px; height: 40px; padding: 0 14px; border: 0; border-radius: 11px; background: none; color: var(--ink-2); }
+.tabs :is(a, button):hover { color: var(--ink); }
+.tabs :is([aria-current], [aria-pressed="true"]) { background: #29292c; box-shadow: var(--edge); color: var(--ink); }
+
+
+.more { display: inline-flex; align-items: center; gap: 7px; color: var(--ink-2); }
+.more:hover { color: var(--ink); }
+summary { width: fit-content; color: var(--ink-2); cursor: pointer; }
+summary:hover { color: var(--ink); }
+details > :not(summary) { margin-top: 10px; }
+
+dialog { width: min(420px, calc(100vw - 32px)); padding: 22px; border: 0; border-radius: 18px; background: var(--card); box-shadow: var(--edge); color: var(--ink); }
+dialog::backdrop { background: rgb(0 0 0 / 0.65); }
+dialog form { display: grid; gap: 16px; }
+dialog header { display: flex; align-items: center; justify-content: space-between; }
+dialog h2 { font-size: 20px; }
+dialog label { display: grid; gap: 6px; }
+
+@media (max-width: 860px) {
+  /* One line that scrolls, with the open page first. */
+  .tabs { flex-wrap: nowrap; margin-right: -16px; overflow-x: auto; scrollbar-width: none; }
+  .tabs [aria-current] { order: -1; }
+}
+
+/* A repair estimate, on Home and on the page of a run. */
+.bill { width: 100%; border-collapse: collapse; color: var(--ink-2); }
+.bill th, .bill td { padding: 8px 0; border-top: 1px solid var(--line); font-weight: 400; text-align: left; vertical-align: top; }
+.bill td { padding-left: 20px; font-variant-numeric: tabular-nums; text-align: right; }
+.bill small { display: block; color: inherit; }
+.bill [data-held] > * { color: var(--orange); }
+.bill [data-held] td { text-decoration: line-through; }

@@ -1,0 +1,44 @@
+/* Prompts: the tested versions side by side on the same questions. */
+
+.versions { margin-top: 18px; padding: 28px 36px 30px; }
+.versions-scroll { overflow-x: auto; }
+.versions table { width: 100%; border-collapse: collapse; }
+.versions :is(th, td) { padding: 13px 12px; font-weight: 400; text-align: left; }
+.versions :is(th, td):first-child { padding-left: 0; }
+.versions :is(th, td):not(:first-child) { width: 184px; }
+.versions thead th { padding-top: 0; vertical-align: bottom; color: var(--ink-3); }
+.versions thead b { display: block; font-size: 20px; letter-spacing: -0.025em; color: var(--ink); }
+.versions thead small { white-space: nowrap; }
+.versions tbody tr { border-top: 1px solid var(--line); }
+.versions tbody th { font-size: 17px; letter-spacing: -0.01em; }
+.versions td svg { display: block; color: var(--ink-3); }
+.versions tbody button { margin: -5px -10px; padding: 4px 10px; border: 0; border-radius: 8px; background: none; color: var(--red); }
+.versions tbody button:hover, .versions tbody button[aria-pressed="true"] { background: rgb(255 122 107 / 0.14); }
+.versions tfoot td { padding-top: 20px; vertical-align: top; }
+.versions tfoot :is(b, .quiet) { line-height: 46px; }
+
+.failure { margin-top: 26px; }
+.failure h2 { margin-bottom: 4px; font-size: 15px; font-weight: 400; color: var(--ink-3); }
+.failure p { font-size: 20px; letter-spacing: -0.015em; }
+
+.release { display: flex; flex-wrap: wrap; gap: 8px; }
+.release .input { flex: 1 1 150px; }
+.release .bad { width: 100%; }
+.prompt-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 56px; padding: 26px 36px 0; }
+.prompt-more pre { margin-bottom: 14px; font: 15px/1.6 var(--mono); letter-spacing: -0.02em; white-space: pre-wrap; color: var(--ink-2); }
+.prompt-more li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; padding: 8px 0; }
+.prompt-more time { color: var(--ink-3); }
+.prompt-more small { display: block; }
+.prompt-note { padding: 22px 36px 0; color: var(--ink-3); }
+
+@media (max-width: 860px) {
+  .versions { padding: 22px 18px; }
+  /* The questions stay in place while the versions scroll by. */
+  .versions { background: #19191b; }
+  .versions table { table-layout: fixed; width: max-content; }
+  .versions :is(th, td):first-child { position: sticky; left: 0; width: 148px; background: #19191b; }
+  .versions :is(th, td):not(:first-child) { width: 124px; }
+  .versions thead small { white-space: normal; }
+  .prompt-more { grid-template-columns: minmax(0, 1fr); padding-inline: 18px; }
+  .prompt-note { padding-inline: 18px; }
+}
