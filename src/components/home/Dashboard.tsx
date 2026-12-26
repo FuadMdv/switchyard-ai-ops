@@ -3,9 +3,10 @@
 import { useRef, useState } from "react";
 import type { Home } from "@/server/views/home";
 import { PaymentCard } from "./PaymentCard";
-import { RunColumns } from "./RunColumns";
+import { RunList } from "./RunList";
+import { RunShare } from "./RunShare";
 
-/** The runs by where they are now, and the payment to decide. */
+/** How much Claude did alone, the runs by who has them now, and the payment to decide. */
 export function Dashboard({ home }: { home: Home }) {
   const { payments, decisions } = home;
   const [position, setPosition] = useState(0);
@@ -15,13 +16,14 @@ export function Dashboard({ home }: { home: Home }) {
 
   function openPayment(runId: string) {
     setPosition(payments.findIndex((payment) => payment.runId === runId));
-    // On a phone the card is above the columns, out of sight.
+    // On a phone the card is above the list, out of sight.
     card.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
   }
 
   return (
     <div className="home">
-      <RunColumns home={home} openRunId={payments[index]?.runId} onPayment={openPayment} />
+      <RunShare {...home} />
+      <RunList home={home} openRunId={payments[index]?.runId} onPayment={openPayment} />
       <div className="home-payment" ref={card}><PaymentCard payments={payments} index={index} decisions={decisions} onMove={setPosition} /></div>
     </div>
   );

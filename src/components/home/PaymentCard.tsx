@@ -7,7 +7,6 @@ import { formatDollars } from "@/lib/format";
 import { formatDay, formatMinutes, formatTime } from "@/lib/words";
 import type { Home, Payment } from "@/server/views/home";
 import { Bill } from "../Bill";
-import { ClaimPhoto } from "./ClaimPhoto";
 import { Decision } from "./Decision";
 
 type PaymentCardProps = Pick<Home, "payments" | "decisions"> & { index: number; onMove: (index: number) => void };
@@ -44,13 +43,9 @@ function PaymentCase({ payment, earlier, onDecided }: PaymentCaseProps) {
   return (
     <>
       <div className="slab">
-        <div>
-          <b>{evidence?.customerName ?? "Name hidden"}</b>
-          {evidence && <small>{evidence.contractor}</small>}
-          <strong>{formatDollars(amountCents)}</strong>
-          <p><Timer /> {formatMinutes(minutesLeft ?? 0)} left</p>
-        </div>
-        {evidence && <ClaimPhoto claimId={claimId} width={136} height={152} />}
+        <p><b>{evidence?.customerName ?? "Name hidden"}</b> <span>{claimId}</span></p>
+        <strong>{formatDollars(amountCents)}</strong>
+        <p><em>{evidence?.contractor}</em> <span><Timer /> {formatMinutes(minutesLeft ?? 0)} left</span></p>
       </div>
       {evidence ? (
         <>
