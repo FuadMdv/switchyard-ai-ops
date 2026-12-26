@@ -24,11 +24,11 @@ An agent here is a workflow with fixed steps: ask a model, use a tool, choose a 
 | Home `/` | Did the AI do its work, and what waits for me? Three figures, runs by day, the waiting runs, and the payment to approve with the estimate behind it. |
 | All runs `/runs` | How much did the AI do alone? A click on a day or a filter narrows the list. |
 | One run `/runs/RUN-1043` | What did Claude read, what did it find, and what is left for a person? |
-| Queue `/queue` | What runs next, what gave up, and which steps needed more tries? |
-| Processes `/processes` | Who does each step, and what comes after it? |
+| Queue `/queue` | What runs next, what gave up, and what happened on every failed try? |
+| Processes `/processes` | Who does each step, how many runs went through it, and which ones stand there now? |
 | Prompts `/prompts` | May another version go live? Every version answers the same questions. |
-| Tools `/tools` | What can the AI touch, and how often did it fail? |
-| Spend `/spend` | Where does the model money go, by process, model or day? |
+| Tools `/tools` | What can the AI touch, what did the latest call send and get back, and how often did it fail? |
+| Spend `/spend` | Where does the model money go, day by day, by process or by model? |
 
 ## Run it
 

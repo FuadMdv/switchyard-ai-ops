@@ -1,5 +1,5 @@
 import { ProcessIcon } from "@/components/ProcessIcon";
-import { SpendShares } from "@/components/spend/SpendShares";
+import { SpendColumns } from "@/components/spend/SpendColumns";
 import { formatCost, formatDay, modelName } from "@/lib/words";
 import { platform, spendView } from "@/server";
 import "./spend.css";
@@ -13,19 +13,21 @@ export default async function SpendPage() {
     {
       id: "process",
       label: "By process",
-      groups: byCost(spend.byWorkflow).map(({ workflowId, title, dollars, refusedDollars }) => {
+      groups: byCost(spend.byWorkflow).map(({ workflowId, title }) => {
         const { spentTodayDollars, limitDollars } = spend.budgets.find((budget) => budget.workflowId === workflowId)!;
-        return { id: workflowId, icon: <ProcessIcon id={workflowId} />, title, dollars, refusedDollars, note: `${formatCost(spentTodayDollars)} today, limit ${formatCost(limitDollars)}` };
+        return { id: workflowId, icon: <ProcessIcon id={workflowId} />, title, note: `${formatCost(spentTodayDollars)} today, limit ${formatCost(limitDollars)}` };
       }),
     },
-    { id: "model", label: "By model", groups: byCost(spend.byModel).map(({ model, calls, dollars, refusedDollars }) => ({ id: model, title: modelName(model), note: `${calls} calls`, dollars, refusedDollars })) },
-    { id: "day", label: "By day", groups: spend.days.filter(({ totalDollars }) => totalDollars > 0).map(({ day, totalDollars, refusedDollars }) => ({ id: day, title: formatDay(noon(day)), dollars: totalDollars, refusedDollars })).reverse() },
+    { id: "model", label: "By model", groups: byCost(spend.byModel).map(({ model, calls }) => ({ id: model, title: modelName(model), note: `${calls} calls` })) },
   ];
+  const days = spend.days
+    .filter(({ totalDollars }) => totalDollars > 0)
+    .map(({ day, byWorkflow, byModel }) => ({ id: day, label: day === spend.today ? "Today" : formatDay(noon(day)), dollarsOf: { ...byWorkflow, ...byModel } }));
 
   return (
     <div className="page">
       <header className="page-head"><h1>{formatCost(spend.totalDollars)} on models in two weeks</h1></header>
-      <SpendShares views={views} totalDollars={spend.totalDollars} />
+      <SpendColumns views={views} days={days} />
       <details className="spend-note">
         <summary>How this is counted</summary>
         <p>{formatCost(spend.refusedDollars)} went to answers our checks refused. Prompt tests are not in it, they cost {formatCost(spend.evalDollars)} more. Answers are recorded for this example, so token counts are estimates. Prices checked {formatDay(noon(spend.prices.checkedOn))}.</p>

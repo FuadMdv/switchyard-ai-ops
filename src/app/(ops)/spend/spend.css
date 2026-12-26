@@ -1,26 +1,32 @@
-/* Spend: a row with a bar for each part of the bill. */
+/* Spend: the bill by day on the left, its parts with their colors on the right. */
 
-.spend ul { margin-top: 14px; }
-.spend .share { grid-area: 1 / 2 / span 2; height: 14px; }
-.spend .share i { display: block; height: 100%; border-radius: 4px; background: #5a5a61; }
-.spend li:first-child .share i { background: var(--orange); }
-.spend li + li { border-top: 1px solid var(--line); }
-.spend li > div { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) 64px 110px; align-items: center; gap: 2px 24px; min-height: 82px; padding: 8px 14px; font-size: 20px; letter-spacing: -0.02em; }
-.spend li span:first-child { display: flex; align-items: center; gap: 12px; }
-.spend li svg { color: var(--ink-3); }
-.spend li small { grid-area: 2 / 1; font-size: 16px; letter-spacing: normal; }
-.spend li small:empty { display: none; }
-.spend li small + span { grid-area: 1 / 3 / span 2; color: var(--ink-2); text-align: right; }
-.spend li b { grid-area: 1 / 4 / span 2; font-size: 32px; font-weight: 400; letter-spacing: -0.04em; text-align: right; }
-/* Twelve days need shorter lines than four processes. */
-.spend ul:has(li:nth-child(7)) li > div { min-height: 46px; font-size: 17px; }
-.spend ul:has(li:nth-child(7)) b { font-size: 20px; }
-.spend-note { margin-top: 24px; padding-inline: 14px; }
+.spend { display: grid; grid-template-columns: minmax(0, 1fr) 316px; gap: 16px; }
+.spend [data-part] { --fill: #55585f; }
+.spend [data-part="0"] { --fill: var(--orange); }
+.spend [data-part="1"] { --fill: #eceef2; }
+.spend [data-part="2"] { --fill: #9195a0; }
+
+.spend-days { padding: 18px 24px 12px; }
+.spend-days .tabs { margin: 0 0 26px -6px; }
+.spend-days .columns { height: max(420px, calc(100dvh - 300px)); padding-left: 38px; }
+.spend-days .columns-scale span::after { left: 38px; }
+.spend-days .column { width: min(66%, 52px); }
+
+.spend-parts { display: flex; flex-direction: column; }
+.spend-parts h2 { padding: 4px 4px 10px; font-size: 18px; }
+.spend-parts ul { display: flex; flex: 1; flex-direction: column; gap: 10px; }
+.spend-parts li { display: flex; flex: 0 1 148px; flex-direction: column; justify-content: center; padding: 14px 20px; }
+.spend-parts li span { display: flex; align-items: center; gap: 10px; color: var(--ink-2); }
+.spend-parts li svg { margin-left: auto; color: var(--ink-3); }
+.spend-parts li i { width: 12px; height: 12px; border-radius: 4px; background: var(--fill); }
+.spend-parts li b { font-size: 34px; line-height: 1.25; letter-spacing: -0.045em; }
+.spend-parts li small { font-size: 15px; }
+.spend-note { margin-top: 20px; padding-inline: 4px; }
 .spend-note p { max-width: 44em; color: var(--ink-2); }
 
+@media (max-width: 1100px) { .spend { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 860px) {
-  .spend li > div { grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; padding: 14px 0; }
-  .spend .share { grid-area: 3 / 1 / auto / span 2; height: 10px; margin: 8px 0 4px; }
-  .spend li b { grid-area: 1 / 2; }
-  .spend li small + span { grid-area: 2 / 2; font-size: 16px; }
+  .spend-days { padding: 14px 14px 8px; }
+  .spend-days .columns { height: 300px; }
+  .spend-parts li { flex: none; }
 }

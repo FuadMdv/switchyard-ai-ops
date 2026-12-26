@@ -41,6 +41,7 @@ export async function spendView({ deps: { store, clock } }: Platform) {
       totalDollars: dollarsOf(onDay(day)),
       refusedDollars: refusedIn(onDay(day)),
       byWorkflow: Object.fromEntries(WORKFLOW_IDS.map((id) => [id, dollarsOf(onDay(day).filter(({ workflowId }) => workflowId === id))])),
+      byModel: Object.fromEntries(MODEL_IDS.map((id) => [id, dollarsOf(onDay(day).filter(({ model }) => model === id))])),
     })),
     byWorkflow: WORKFLOW_IDS.map((workflowId) => {
       const used = calls.filter((call) => call.workflowId === workflowId);

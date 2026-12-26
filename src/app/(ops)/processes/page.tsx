@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { StepTable } from "@/components/processes/StepTable";
+import { StepTrack } from "@/components/processes/StepTrack";
 import { ProcessIcon } from "@/components/ProcessIcon";
 import { formatDollars } from "@/lib/format";
 import { formatCost } from "@/lib/words";
@@ -18,7 +18,7 @@ export default async function ProcessesPage({ searchParams }: { searchParams: Pr
       <nav className="tabs" aria-label="Processes">
         {workflows.map((item) => <Link key={item.id} href={`/processes?id=${item.id}`} aria-current={item === process || undefined}><ProcessIcon id={item.id} /> {item.title}</Link>)}
       </nav>
-      <section className="card process-steps"><StepTable steps={process.steps} /></section>
+      <StepTrack steps={process.steps} />
       <div className="process-below">
         <p>{process.purpose}</p>
         <dl>

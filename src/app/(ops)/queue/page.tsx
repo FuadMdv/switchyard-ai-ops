@@ -1,12 +1,14 @@
-import { CircleX, RotateCw } from "lucide-react";
+import { Check, X } from "lucide-react";
 import Link from "next/link";
+import { ProcessIcon } from "@/components/ProcessIcon";
 import { WorkButton } from "@/components/WorkButton";
 import { capitalize, countWord, formatDay, formatTime, plainError } from "@/lib/words";
 import { currentPerson, platform, queueView } from "@/server";
 import { hasRole } from "@/server/access";
+import type { Queue } from "@/server/views/queue";
 import "./queue.css";
 
-const RETRIED_ROWS = 4;
+const RETRIED_CARDS = 6;
 
 /** What runs next, and what gave up? */
 export default async function QueuePage() {
@@ -20,7 +22,7 @@ export default async function QueuePage() {
         {hasRole(person, "operator") && <WorkButton hasWork={due.length > 0} />}
       </header>
 
-      <div className="queue">
+      {next.length > 0 && (
         <ol className="card departures">
           {next.map((line) => (
             <li key={line.id}>
@@ -34,34 +36,37 @@ export default async function QueuePage() {
               </Link>
             </li>
           ))}
-          {next.length === 0 && <li className="departures-none">New claims and approved payments bring the next steps.</li>}
         </ol>
-        {dead.length > 0 && (
-          <section className="gave-up">
-            <h2><CircleX /> Gave up</h2>
-            <ul>
-              {dead.map((line) => (
-                <li key={line.id}><Link href={`/runs/${line.runId}`}><b>{plainError(line.lastError ?? line.stepTitle)}</b><small>{line.claimId}, {line.attempt === 1 ? "one try" : `${line.attempt} tries`}</small></Link></li>
-              ))}
-            </ul>
-          </section>
-        )}
-      </div>
+      )}
 
+      {dead.length > 0 && (
+        <section className="tries">
+          <h2>{capitalize(countWord(dead.length))} gave up and {dead.length === 1 ? "waits" : "wait"} for a person</h2>
+          <ul className="gave-up">{dead.map((line) => <Tries key={line.id} line={line} />)}</ul>
+        </section>
+      )}
       <section className="tries">
-        <h2><RotateCw /> {totals.firstTry} of {totals.steps} steps worked on the first try</h2>
-        <ul>
-          {retried.slice(0, RETRIED_ROWS).map((line) => (
-            <li key={line.id}>
-              <Link href={`/runs/${line.runId}`}>
-                <span>{line.stepTitle}</span>
-                <small>{line.claimId}, {formatDay(line.createdAt)}</small>
-                <span>{line.status === "dead" ? `Gave up after ${line.attempt} tries` : `Worked on try ${line.attempt}`}</span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+        <h2>{totals.firstTry} of {totals.steps} steps worked on the first try, these needed more</h2>
+        <ul>{retried.slice(0, RETRIED_CARDS).map((line) => <Tries key={line.id} line={line} />)}</ul>
       </section>
     </div>
+  );
+}
+
+/** One step, try by try, until it worked or gave up. */
+function Tries({ line }: { line: Queue["dead"][number] }) {
+  // The same failure again and again is told once.
+  const failures = [...Map.groupBy(line.failures, ({ error }) => error)].map(([error, same]) => ({ error, at: same.at(-1)!.at, times: same.length }));
+  return (
+    <li>
+      <Link className="card" href={`/runs/${line.runId}`}>
+        <b><ProcessIcon id={line.workflowId} /> {line.stepTitle}</b>
+        <small>{line.claimId}, {formatDay(line.createdAt)}</small>
+        <ol>
+          {failures.map(({ at, error, times }) => <li key={at}><X /><span>{plainError(error)}{times > 1 && <b>, {times} times</b>}</span><time>{formatTime(at)}</time></li>)}
+          {line.status === "done" && line.finishedAt && <li data-worked><Check /><span>Worked</span><time>{formatTime(line.finishedAt)}</time></li>}
+        </ol>
+      </Link>
+    </li>
   );
 }

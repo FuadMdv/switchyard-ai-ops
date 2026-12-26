@@ -9,7 +9,10 @@ export async function queueView({ deps: { store, clock } }: Platform) {
   const line = (task: Task) => {
     const run = runs.find(({ id }) => id === task.runId)!;
     const workflow = workflowOf(run);
-    return { ...task, workflowTitle: workflow.title, claimId: run.claimId, stepTitle: findStep(workflow, task.stepId).title, runStatus: run.status };
+    const failures = events
+      .filter(({ type, runId, stepId }) => (type === "step_failed" || type === "lease_expired") && runId === task.runId && stepId === task.stepId)
+      .map(({ type, at, data }) => ({ at, error: type === "step_failed" ? String(data.error) : "The worker went silent" }));
+    return { ...task, failures, workflowId: run.workflowId, workflowTitle: workflow.title, claimId: run.claimId, stepTitle: findStep(workflow, task.stepId).title, runStatus: run.status };
   };
   const queued = tasks.filter(({ status }) => status === "queued");
   /** Dead tasks stay in the list only until someone requeues or cancels the run. */
