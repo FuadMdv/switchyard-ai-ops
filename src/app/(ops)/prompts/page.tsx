@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { VersionTable } from "@/components/prompts/VersionTable";
+import { VersionAnswers } from "@/components/prompts/VersionAnswers";
 import { ReleaseButton, TestButton } from "@/components/ReleaseButtons";
 import { PROMPT_IDS } from "@/lib/types";
 import { formatDay } from "@/lib/words";
@@ -12,7 +12,8 @@ export default async function PromptsPage({ searchParams }: { searchParams: Prom
   const [{ id }, person, opened] = await Promise.all([searchParams, currentPerson(), platform()]);
   const chosen = PROMPT_IDS.find((promptId) => promptId === id) ?? "letter-writer";
   const [prompts, prompt] = await Promise.all([promptsView(opened), promptDetail(opened, chosen)]);
-  const candidates = [...prompt.candidates].sort((a, b) => b.version - a.version || a.model.localeCompare(b.model));
+  // A version that fails is what people come to see.
+  const candidates = [...prompt.candidates].sort((a, b) => b.failedCases.length - a.failedCases.length || b.version - a.version || a.model.localeCompare(b.model));
   const live = prompt.versions.find(({ version }) => version === prompt.inUse.version)!;
   const isApprover = hasRole(person, "approver");
 
@@ -26,7 +27,7 @@ export default async function PromptsPage({ searchParams }: { searchParams: Prom
         {prompts.map((item) => <Link key={item.promptId} href={`/prompts?id=${item.promptId}`} aria-current={item.promptId === chosen || undefined}>{item.title}</Link>)}
       </nav>
 
-      <VersionTable key={chosen} promptId={chosen} candidates={candidates} cases={prompt.cases} canRelease={isApprover} />
+      <VersionAnswers key={chosen} promptId={chosen} candidates={candidates} cases={prompt.cases} canRelease={isApprover} />
 
       <div className="prompt-more">
         <details>

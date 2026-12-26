@@ -26,7 +26,7 @@ An agent here is a workflow with fixed steps: ask a model, use a tool, choose a 
 | One run `/runs/RUN-1043` | What did Claude read, what did it find, and what is left for a person? |
 | Queue `/queue` | What runs next, what gave up, and what happened on every failed try? |
 | Processes `/processes` | Who does each step, how many runs went through it, and which ones stand there now? |
-| Prompts `/prompts` | May another version go live? Every version answers the same questions. |
+| Prompts `/prompts` | May another version go live? Every version answers the same questions, and the answers stand side by side with the wrong words marked. |
 | Tools `/tools` | What can the AI touch, what did the latest call send and get back, and how often did it fail? |
 | Spend `/spend` | Where does the model money go, day by day, by process or by model? |
 

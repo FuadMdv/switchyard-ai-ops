@@ -19,7 +19,7 @@ export async function runEval(models: ModelProvider, { id, dataset, prompt, mode
     // The same rules that guard a real run come first, then the comparison with the known answer.
     const checks = [check("allowed to use", problems.length === 0, problems.join("; "))];
     if (output !== null) checks.push(...dataset.grade(output, expected));
-    results.push({ caseId, passed: checks.every(({ passed }) => passed), checks, usage, costNanos, latencyMs });
+    results.push({ caseId, passed: checks.every(({ passed }) => passed), checks, output, usage, costNanos, latencyMs });
   }
   return {
     id,

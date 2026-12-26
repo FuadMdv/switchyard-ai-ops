@@ -196,6 +196,8 @@ export type CaseResult = {
   caseId: string;
   passed: boolean;
   checks: Check[];
+  /** What the model answered. Missing in results from before answers were kept. */
+  output?: unknown;
   usage: Usage;
   costNanos: number;
   latencyMs: number;

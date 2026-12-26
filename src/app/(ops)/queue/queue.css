@@ -3,8 +3,8 @@
 .work { display: flex; align-items: center; gap: 14px; }
 .departures { padding: 14px 36px; }
 .departures li + li { border-top: 1px solid var(--line); }
-.departures a { display: grid; grid-template-columns: 232px minmax(0, 1fr); align-items: center; gap: 28px; min-height: 148px; padding: 22px 0; }
-.departures time { font-size: 48px; line-height: 1; letter-spacing: -0.055em; white-space: nowrap; }
+.departures a { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 28px; min-height: 104px; padding: 16px 0; }
+.departures time { font-size: 38px; line-height: 1; letter-spacing: -0.055em; white-space: nowrap; }
 .departures b { font-size: 20px; letter-spacing: -0.02em; }
 .departures small { display: block; margin-top: 3px; font-size: 16px; }
 .departures a:hover b { color: var(--orange); }

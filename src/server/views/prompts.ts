@@ -9,6 +9,7 @@ import { PROMPT_IDS, type EvalRun, type PromptId } from "@/lib/types";
 import { promptTasks } from "@/prompts/tasks";
 import { nameOf } from "../people";
 import type { Platform } from "../platform";
+import { answerWords } from "./answer-words";
 
 /** Shown next to every result that did not come from a live model. */
 export const RECORDED_NOTE =
@@ -81,7 +82,7 @@ export async function promptDetail({ deps }: Platform, promptId: PromptId) {
       current.map(async (run) => {
         const pin = { version: run.promptVersion, model: run.model };
         const isInUse = samePin(pin, inUse);
-        const answers = run.results.map(({ caseId, passed, checks }) => ({ caseId, passed, checks }));
+        const answers = run.results.map(({ caseId, passed, checks, output }) => ({ caseId, passed, checks, words: output ? answerWords(promptId, output) : null }));
         return { ...evalLine(run, checksum), answers, isInUse, blockers: isInUse ? [] : await blockersFor(deps, promptId, pin) };
       }),
     ),

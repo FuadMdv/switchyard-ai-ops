@@ -11,8 +11,16 @@
 .run-filters .run-day { margin-left: auto; background: var(--card-hover); color: var(--ink); }
 
 .run-day-list h2 { padding: 20px 20px 6px; font-size: 15px; font-weight: 400; color: var(--ink-3); }
-.run-day-list a { display: grid; grid-template-columns: 18px 210px 160px minmax(0, 1fr) 110px; align-items: center; gap: 20px; padding: 9px 20px; border-top: 1px solid var(--line); }
+.run-day-list a { display: grid; grid-template-columns: 18px 200px 236px minmax(0, 1fr) 110px; align-items: center; gap: 20px; padding: 9px 20px; border-top: 1px solid var(--line); }
 .run-day-list a:hover { background: var(--card); }
+/* Icons on a line. The line is lit as far as the run came. */
+.marks { display: flex; align-items: center; color: var(--ink-3); }
+.marks span { display: flex; opacity: 0.55; }
+.marks svg { width: 18px; height: 18px; }
+.marks > i { width: 14px; height: 1px; margin: 0 5px; background: var(--line-strong, #3a3a3d); }
+.marks [data-state="done"] { opacity: 1; color: var(--ink); }
+.marks i[data-state="done"] { background: var(--ink-3); }
+.marks span:is([data-state="waiting"], [data-state="failed"], [data-state="current"]) { opacity: 1; color: var(--orange); }
 .run-day-list small { display: block; }
 .run-day-list [data-waits] { color: var(--orange); }
 .run-day-list .num { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -26,6 +34,7 @@
   .run-filters .run-day { margin-left: 0; }
   .run-day-list h2 { padding-inline: 8px; }
   .run-day-list a { padding-inline: 8px; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 6px 14px; padding-block: 12px; }
-  .run-day-list a > :nth-child(3) { justify-self: end; }
-  .run-day-list a > :nth-child(4) { grid-column: 2; }
+  .run-day-list a > .marks { grid-area: 3 / 2 / auto / -1; }
+  .run-day-list a > :nth-child(4) { grid-area: 2 / 2 / auto / -1; }
+  .run-day-list a > .num { grid-area: 1 / 3; }
 }

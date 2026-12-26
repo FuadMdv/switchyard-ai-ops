@@ -7,7 +7,7 @@ import { formatTime, formatTook } from "@/lib/words";
 import type { BoardRun, RunBoard as Board } from "@/server/views/run-board";
 import { ColumnsKey, DayColumns, dayName } from "../DayColumns";
 import { ProcessIcon } from "../ProcessIcon";
-import { StepCount } from "../StepCount";
+import { StepMarks } from "./StepMarks";
 
 const FILTERS: { id: string; label: string; holds: (run: BoardRun) => boolean }[] = [
   { id: "all", label: "All", holds: () => true },
@@ -52,7 +52,7 @@ export function RunBoard({ days, runs, today }: Omit<Board, "totals">) {
                 <Link href={`/runs/${run.id}`}>
                   <ProcessIcon id={run.workflowId} />
                   <span>{run.workflowTitle}<small>{run.claimId}, {formatTime(run.createdAt)}</small></span>
-                  <StepCount marks={run.marks} />
+                  <StepMarks marks={run.marks} />
                   <span data-waits={run.waits || undefined}>{run.result}</span>
                   <span className="num">{run.how === "moving" || run.waits ? "Open" : "Took"} {formatTook(run.tookMs)}</span>
                 </Link>

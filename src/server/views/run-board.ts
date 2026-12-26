@@ -27,10 +27,10 @@ export async function runBoard(opened: Platform, person: Person) {
       day: officeDay(createdAt),
       how: howItWent(run),
       result: waits ? headlineOf(await runDetail(opened, person, id)) : (outcome ?? STATUS_WORDS[status]),
-      /** One mark per step on this run's way. */
+      /** One mark per step on this run's way: who does it and how far it is. */
       marks: stepsOf(run, events.filter(({ runId }) => runId === id))
         .filter(({ step, state }) => step.kind !== "end" && state !== "skipped")
-        .map(({ state }) => state),
+        .map(({ step, state }) => ({ kind: step.kind, state })),
       /** From the start to the end, or to now while the run is open. */
       tookMs: Date.parse(isOpen ? clock.now().toISOString() : finishedAt!) - Date.parse(createdAt),
     };
