@@ -29,7 +29,8 @@ export const formatTime = (moment: string) => timeFormat.format(new Date(moment)
 /** Only the time for today, the day as well for anything older. */
 export const formatWhen = (moment: string, today: string) => (officeDay(moment) === today ? formatTime(moment) : `${formatDay(moment)}, ${formatTime(moment)}`);
 
-export const formatMinutes = (minutes: number) => (minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`);
+/** "45 min", "5 h", "3 h 35 min" */
+export const formatMinutes = (minutes: number) => [minutes >= 60 && `${Math.floor(minutes / 60)} h`, (minutes % 60 > 0 || minutes < 60) && `${minutes % 60} min`].filter(Boolean).join(" ");
 
 const COUNT_WORDS = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 /** Small numbers read better as words in a sentence. */

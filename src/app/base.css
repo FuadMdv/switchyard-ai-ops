@@ -49,8 +49,8 @@ svg.lucide { width: 18px; height: 18px; flex: none; stroke-width: 1.75; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 46px; padding: 0 18px; border: 0; border-radius: 12px; background: var(--card-hover); box-shadow: var(--edge); font-weight: 500; white-space: nowrap; }
 .btn:hover:not(:disabled) { background: var(--solid); }
 .btn:disabled { color: var(--ink-3); cursor: not-allowed; }
-.btn-primary:not(:disabled) { background: var(--orange); color: var(--orange-ink); }
-.btn-primary:hover:not(:disabled) { background: #ff8238; }
+.btn-primary:not(:disabled) { background: var(--ink); color: #111113; }
+.btn-primary:hover:not(:disabled) { background: #dcdce0; }
 .icon-btn { display: grid; place-items: center; width: 42px; height: 42px; border: 0; border-radius: 10px; background: none; color: var(--ink-2); }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; }
 .input { width: 100%; height: 46px; padding: 0 14px; border: 1px solid #38383c; border-radius: 12px; background: var(--well); }

@@ -1,10 +1,10 @@
 # Switchyard
 
-An internal platform where a company runs and controls its AI agents. The example company, Pellbrook Mutual, handles home-insurance claims. It is invented, and so are its people, claims and policies.
+An internal platform where a company runs and controls its AI agents. The example company, Pellbrook Mutual, handles home-insurance claims. It is invented, and so are its people, claims and policies. Photos are linked from Unsplash.
 
 An agent here is a workflow with fixed steps: ask a model, use a tool, choose a branch, wait for a person. The model reads and writes. Code decides what happens next and when money moves.
 
-![Home: runs by day and a payment that waits for approval](docs/home.png)
+![Home: what Claude works on, what waits for a person, and a payment to approve](docs/home.png)
 
 ## What works
 
@@ -21,7 +21,7 @@ An agent here is a workflow with fixed steps: ask a model, use a tool, choose a 
 
 | Screen | The question it answers |
 |---|---|
-| Home `/` | Did the AI do its work, and what waits for me? Three figures, runs by day, the waiting runs, and the payment to approve with the estimate behind it. |
+| Home `/` | Did the AI do its work, and what waits for me? The runs in three columns (Claude is working, waiting for a person, finished alone), and the payment to approve with the estimate behind it. |
 | All runs `/runs` | How much did the AI do alone? A click on a day or a filter narrows the list. |
 | One run `/runs/RUN-1043` | What did Claude read, what did it find, and what is left for a person? |
 | Queue `/queue` | What runs next, what gave up, and what happened on every failed try? |

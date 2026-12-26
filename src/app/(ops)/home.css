@@ -1,35 +1,27 @@
-/* Home: figures, columns and the waiting runs on the left, the payment to decide on the right. */
+/* Home: the runs in three columns, the payment to decide on the right. */
 
-.home { display: grid; grid-template: "figures payment" auto "chart payment" auto "list payment" 1fr / minmax(0, 1fr) 392px; gap: 14px; }
-.home section > header { display: flex; align-items: center; gap: 12px; min-height: 32px; }
+.home { display: grid; grid-template-columns: minmax(0, 1fr) 392px; gap: 14px; }
 .home h2 { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 17px; letter-spacing: -0.015em; white-space: nowrap; }
 .home h2 svg { color: var(--ink-3); }
+.payment > header { display: flex; align-items: center; gap: 12px; min-height: 32px; }
 
-.figures { grid-area: figures; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.figures > div { padding: 16px 20px; }
-.figures h2 { font-size: 16px; font-weight: 400; color: var(--ink-2); }
-.figures p { margin-top: 8px; color: var(--ink-2); white-space: nowrap; }
-.figures b { margin-right: 4px; font-size: 36px; line-height: 1.1; letter-spacing: -0.045em; color: var(--ink); }
-
-.home-chart { grid-area: chart; display: grid; grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 16px 20px 8px; }
-/* Never depends on the list below, so nothing jumps when a day is picked. */
-.home-chart .columns { height: max(220px, calc(100dvh - 595px)); }
-
-.home-list { grid-area: list; min-height: 252px; padding: 14px 10px 10px; }
-.home-list > header { margin-bottom: 4px; padding: 0 10px; }
-.home-list .more { padding: 0; border: 0; background: none; }
-.home-list .icon-btn { width: 32px; height: 32px; }
-.home-list li > * { display: grid; grid-template-columns: 32px minmax(0, 1.15fr) minmax(0, 1fr) 72px; align-items: center; gap: 14px; width: 100%; height: 48px; padding: 0 10px; border: 0; border-radius: 12px; background: none; text-align: left; }
-.home-list li > :hover { background: rgb(255 255 255 / 0.04); }
-.home-list li > [aria-pressed="true"] { background: var(--card-hover); }
-.home-list i { display: grid; place-items: center; width: 32px; height: 32px; color: var(--ink-2); }
-.home-list [aria-pressed="true"] i { color: var(--orange); }
-.home-list :is(b, span) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.home-list :is(span, time) { color: var(--ink-2); }
-.home-list time { text-align: right; white-space: nowrap; }
-.home-list > p { padding: 10px; color: var(--ink-2); }
-
-.home-payment { grid-area: payment; }
+.run-columns { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.run-column { padding: 0 8px 8px; border-radius: 18px; background: #131315; }
+.run-column h2 { height: 54px; padding: 0 8px; }
+.run-column h2 span { margin-left: auto; color: var(--ink-3); font-weight: 400; }
+.run-column[data-waiting] h2 svg { color: var(--orange); }
+.run-column > p { padding: 8px; color: var(--ink-3); }
+.run-column ul { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.run-card { display: grid; gap: 6px; width: 100%; padding: 14px 16px; border: 0; border-radius: 12px; background: #1f1f22; box-shadow: var(--edge); text-align: left; transition: background 0.15s; }
+.run-card:hover { background: #29292d; }
+.run-card > span { display: flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: 15px; white-space: nowrap; }
+.claim-photo { display: block; object-fit: cover; }
+.run-card .claim-photo { width: calc(100% + 16px); height: auto; aspect-ratio: 16 / 10; margin: -6px -8px 6px; border-radius: 6px; }
+.run-card time { margin-left: auto; letter-spacing: -0.03em; }
+.run-card small { font-size: 15px; }
+.run-card b { font-size: 18px; line-height: 1.3; letter-spacing: -0.02em; text-wrap: balance; }
+.run-card[aria-pressed="true"] { background: var(--ink); color: #111113; }
+.run-card[aria-pressed="true"] :is(span, small) { color: #4b4b52; }
 .payment { display: flex; flex-direction: column; padding: 16px 20px 20px; }
 /* With a decision to make, the buttons stand at the bottom of the screen. */
 .payment:has(.decision) { min-height: calc(100dvh - 135px); }
@@ -39,13 +31,12 @@
 .pager button:hover:not(:disabled) { background: var(--card-hover); }
 .pager button:disabled { color: #56565c; cursor: default; }
 
-.slab { padding: 16px; border-radius: 14px; background: #2a2a2e; }
-.slab p { display: flex; justify-content: space-between; gap: 8px; color: #d6d6da; white-space: nowrap; }
-.slab p b { color: var(--ink); }
-.slab p:last-child { font-size: 15px; letter-spacing: -0.02em; }
-.slab em { overflow: hidden; font-style: normal; text-overflow: ellipsis; }
-.slab span { display: inline-flex; flex: none; align-items: center; gap: 6px; }
-.slab strong { display: block; margin: 20px 0; font-size: 52px; font-weight: 500; line-height: 1; letter-spacing: -0.055em; }
+.slab { display: flex; justify-content: space-between; gap: 12px; padding: 8px; border-radius: 14px; background: #2a2a2e; }
+.slab > div { display: grid; align-content: space-between; min-width: 0; padding: 8px; }
+.slab small { font-size: 15px; letter-spacing: -0.02em; color: #d6d6da; }
+.slab p { display: flex; align-items: center; gap: 6px; color: #d6d6da; }
+.slab strong { margin: 8px 0; font-size: 46px; font-weight: 500; line-height: 1; letter-spacing: -0.055em; }
+.slab .claim-photo { flex: none; width: 136px; height: 152px; border-radius: 6px; }
 
 .payment-finding { display: flex; gap: 10px; margin: 20px 0 14px; font-size: 20px; font-weight: 500; line-height: 1.3; letter-spacing: -0.02em; }
 .payment-finding span { display: block; margin-top: 2px; font-size: 16px; font-weight: 400; letter-spacing: -0.006em; color: var(--ink-2); }
@@ -65,20 +56,14 @@
 .decision > div { display: grid; grid-template-columns: 1.7fr 1fr; gap: 10px; }
 
 @media (max-width: 1180px) {
-  .home { grid-template: "figures" "payment" "chart" "list" / minmax(0, 1fr); }
-  .home-chart .columns { height: 260px; }
+  .home { grid-template-columns: minmax(0, 1fr); }
+  .home-payment { grid-row: 1; }
   .payment:has(.decision) { min-height: 0; }
 }
 @media (max-width: 860px) {
-  .figures { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .figures > div { display: flex; align-items: center; padding: 12px 16px; }
-  .figures p { margin: 0; }
-  .figures b { font-size: 26px; }
-  .home-chart, .payment { padding-inline: 16px; }
-  .home-chart > header { flex-direction: column; align-items: flex-start; }
-  .home-list li > * { grid-template-columns: 32px minmax(0, 1fr) auto; gap: 0 12px; height: 62px; }
-  .home-list i { grid-row: 1 / 3; }
-  .home-list b { grid-column: 2 / 4; align-self: end; }
-  .home-list :is(span, time) { align-self: start; font-size: 14px; }
-  .slab p:last-child { flex-wrap: wrap; }
+  .run-columns { grid-template-columns: minmax(0, 1fr); }
+  .run-column[data-waiting] { order: -1; }
+  .payment { padding-inline: 16px; }
+  .slab strong { font-size: 40px; }
+  .slab .claim-photo { width: 116px; }
 }

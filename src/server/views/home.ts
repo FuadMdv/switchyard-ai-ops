@@ -1,4 +1,5 @@
 import type { Person } from "@/lib/types";
+import { hasRole } from "../access";
 import type { Platform } from "../platform";
 import { approvalsView } from "./approvals";
 import { runBoard, type BoardRun } from "./run-board";
@@ -11,6 +12,8 @@ export async function homeView(opened: Platform, person: Person) {
   const stopped = board.runs.filter(({ waits }) => waits);
   return {
     ...board,
+    /** Photos of a home are hidden together with the names. */
+    showsPhotos: hasRole(person, "operator"),
     /** The one that runs out first on top. */
     payments: pending,
     paymentsCents: pendingCents,
