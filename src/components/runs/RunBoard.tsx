@@ -7,19 +7,18 @@ import { formatTime, formatTook } from "@/lib/words";
 import type { BoardRun, RunBoard as Board } from "@/server/views/run-board";
 import { ColumnsKey, DayColumns, dayName } from "../DayColumns";
 import { ProcessIcon } from "../ProcessIcon";
-import { StepMarks } from "./StepMarks";
 
 const FILTERS: { id: string; label: string; holds: (run: BoardRun) => boolean }[] = [
-  { id: "all", label: "All", holds: () => true },
+  { id: "all", label: "All runs", holds: () => true },
   { id: "alone", label: "Finished alone", holds: ({ how }) => how === "alone" },
   { id: "person", label: "Needed a person", holds: ({ how }) => how === "person" },
   { id: "moving", label: "Still working", holds: ({ how }) => how === "moving" },
   { id: "waiting", label: "Waiting now", holds: ({ waits }) => waits },
   { id: "ended", label: "Rejected or canceled", holds: ({ status }) => status === "rejected" || status === "canceled" },
 ];
-const FIRST_ROWS = 14;
+const FIRST_ROWS = 7;
 
-/** The columns pick a day, the filters pick a kind of ending, the list shows the runs that match both. */
+/** The columns pick a day, the menu picks a kind of ending, the list shows the runs that match both. */
 export function RunBoard({ days, runs, today }: Omit<Board, "totals">) {
   const [filterId, setFilter] = useState("all");
   const [day, setDay] = useState<string | null>(null);
@@ -36,12 +35,14 @@ export function RunBoard({ days, runs, today }: Omit<Board, "totals">) {
         <header><h2><ChartColumn /> Runs by day</h2><ColumnsKey runs={runs} /></header>
         <DayColumns days={days} runs={runs.filter(filter.holds)} busiest={busiest} today={today} shown={day} onShow={setDay} />
       </section>
-      <div className="tabs run-filters" role="group" aria-label="Which runs">
-        {FILTERS.map(({ id, label, holds }) => {
-          const count = runs.filter(holds).length;
-          return count > 0 && <button key={id} aria-pressed={id === filterId} onClick={() => setFilter(id)}>{label} <span>{count}</span></button>;
-        })}
-        {day && <button className="run-day" onClick={() => setDay(null)}>{dayName(day, today)} <X /></button>}
+      <div className="run-filters">
+        <select className="input" aria-label="Which runs" value={filterId} onChange={(event) => setFilter(event.target.value)}>
+          {FILTERS.map(({ id, label, holds }) => {
+            const count = runs.filter(holds).length;
+            return count > 0 && <option key={id} value={id}>{label}, {count}</option>;
+          })}
+        </select>
+        {day && <button className="btn" onClick={() => setDay(null)}>{dayName(day, today)} <X /></button>}
       </div>
       {shownDays.map((shownDay) => (
         <section key={shownDay} className="run-day-list">
@@ -52,7 +53,6 @@ export function RunBoard({ days, runs, today }: Omit<Board, "totals">) {
                 <Link href={`/runs/${run.id}`}>
                   <ProcessIcon id={run.workflowId} />
                   <span>{run.workflowTitle}<small>{run.claimId}, {formatTime(run.createdAt)}</small></span>
-                  <StepMarks marks={run.marks} />
                   <span data-waits={run.waits || undefined}>{run.result}</span>
                   <span className="num">{run.how === "moving" || run.waits ? "Open" : "Took"} {formatTook(run.tookMs)}</span>
                 </Link>

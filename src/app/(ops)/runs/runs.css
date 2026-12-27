@@ -4,23 +4,14 @@
 .run-chart header { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; margin-bottom: 22px; }
 .run-chart h2 { display: flex; align-items: center; gap: 10px; font-size: 17px; }
 .run-chart h2 svg, .run-day-list a > svg { color: var(--ink-3); }
-.run-chart .columns { height: 230px; }
+.run-chart .columns { height: 190px; }
 
-.run-filters { margin-top: 18px; }
-.run-filters span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
-.run-filters .run-day { margin-left: auto; background: var(--card-hover); color: var(--ink); }
+.run-filters { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.run-filters select { width: 260px; padding-right: 38px; appearance: none; background: var(--well) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23a0a5a3' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") no-repeat right 14px center; }
 
 .run-day-list h2 { padding: 20px 20px 6px; font-size: 15px; font-weight: 400; color: var(--ink-3); }
-.run-day-list a { display: grid; grid-template-columns: 18px 200px 236px minmax(0, 1fr) 110px; align-items: center; gap: 20px; padding: 9px 20px; border-top: 1px solid var(--line); }
+.run-day-list a { display: grid; grid-template-columns: 18px 240px minmax(0, 1fr) 110px; align-items: center; gap: 20px; padding: 13px 20px; border-top: 1px solid var(--line); }
 .run-day-list a:hover { background: var(--card); }
-/* Icons on a line. The line is lit as far as the run came. */
-.marks { display: flex; align-items: center; color: var(--ink-3); }
-.marks span { display: flex; opacity: 0.55; }
-.marks svg { width: 18px; height: 18px; }
-.marks > i { width: 14px; height: 1px; margin: 0 5px; background: var(--line-strong, #3a3a3d); }
-.marks [data-state="done"] { opacity: 1; color: var(--ink); }
-.marks i[data-state="done"] { background: var(--ink-3); }
-.marks span:is([data-state="waiting"], [data-state="failed"], [data-state="current"]) { opacity: 1; color: var(--orange); }
 .run-day-list small { display: block; }
 .run-day-list [data-waits] { color: var(--orange); }
 .run-day-list .num { color: var(--ink-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -31,10 +22,8 @@
   .run-chart { padding-inline: 16px; }
   .run-chart header { flex-direction: column; align-items: flex-start; }
   .run-chart .columns { height: 200px; }
-  .run-filters .run-day { margin-left: 0; }
   .run-day-list h2 { padding-inline: 8px; }
   .run-day-list a { padding-inline: 8px; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 6px 14px; padding-block: 12px; }
-  .run-day-list a > .marks { grid-area: 3 / 2 / auto / -1; }
-  .run-day-list a > :nth-child(4) { grid-area: 2 / 2 / auto / -1; }
+  .run-day-list a > :nth-child(3) { grid-area: 2 / 2 / auto / -1; }
   .run-day-list a > .num { grid-area: 1 / 3; }
 }

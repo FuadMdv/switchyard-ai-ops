@@ -10,10 +10,14 @@ import { ReleaseButton } from "../ReleaseButtons";
 type VersionAnswersProps = Pick<PromptDetail, "promptId" | "candidates" | "cases"> & { canRelease: boolean };
 type Candidate = PromptDetail["candidates"][number];
 
-/** One test question at a time, and what every tested version answered to it. */
+/** One test question at a time: what another version answered to it, beside the version that is live. */
 export function VersionAnswers({ promptId, candidates, cases, canRelease }: VersionAnswersProps) {
   const failsOn = (caseId: string) => candidates.filter(({ failedCases }) => failedCases.includes(caseId)).length;
   const [caseId, setCaseId] = useState((cases.find(({ id }) => failsOn(id) > 0) ?? cases[0]).id);
+  const live = candidates.find(({ isInUse }) => isInUse);
+  const others = candidates.filter((candidate) => candidate !== live);
+  const [otherId, setOtherId] = useState(others[0]?.id);
+  const shown = [others.find(({ id }) => id === otherId), live].filter((candidate) => candidate !== undefined);
 
   return (
     <div className="answers">
@@ -27,17 +31,24 @@ export function VersionAnswers({ promptId, candidates, cases, canRelease }: Vers
           </li>
         ))}
       </ul>
-      <ul className="answers-grid" aria-live="polite">
-        {candidates.map((candidate) => (
-          <li key={candidate.id} className="card" data-live={candidate.isInUse || undefined}>
-            <header>
-              <h2>Version {candidate.version}<small>{modelName(candidate.model)}, {formatCost(candidate.costDollars)} a test</small></h2>
-              <Verdict promptId={promptId} candidate={candidate} canRelease={canRelease} />
-            </header>
-            <Answer answer={candidate.answers.find((answer) => answer.caseId === caseId)} />
-          </li>
-        ))}
-      </ul>
+      <div>
+        {others.length > 1 && (
+          <div className="tabs" role="group" aria-label="Version to compare with the live one">
+            {others.map(({ id, version, model }) => <button key={id} aria-pressed={id === otherId} onClick={() => setOtherId(id)}>Version {version}, {modelName(model)}</button>)}
+          </div>
+        )}
+        <ul className="answers-grid" aria-live="polite">
+          {shown.map((candidate) => (
+            <li key={candidate.id} className="card" data-live={candidate.isInUse || undefined}>
+              <header>
+                <h2>Version {candidate.version}<small>{modelName(candidate.model)}, {formatCost(candidate.costDollars)} a test</small></h2>
+                <Verdict promptId={promptId} candidate={candidate} canRelease={canRelease} />
+              </header>
+              <Answer answer={candidate.answers.find((answer) => answer.caseId === caseId)} />
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-/* Prompts: the test questions on the left, and what every version answered on the right. */
+/* Prompts: the test questions on the left, and the answers of two versions on the right. */
 
 .answers { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 18px; }
 .questions-list button { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 12px; background: none; color: var(--ink-2); text-align: left; line-height: 1.35; }
@@ -8,6 +8,7 @@
 .questions-list small { display: block; }
 .answers .fails, .questions-list .fails { color: var(--red); }
 
+.answers .tabs { margin: 0 0 14px; }
 .answers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .answers-grid > li { display: flex; flex-direction: column; padding: 18px 20px 16px; }
 .answers-grid header { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 46px; }
