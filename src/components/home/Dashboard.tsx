@@ -3,10 +3,9 @@
 import { useRef, useState } from "react";
 import type { Home } from "@/server/views/home";
 import { PaymentCard } from "./PaymentCard";
-import { RunList } from "./RunList";
-import { RunShare } from "./RunShare";
+import { RunColumns } from "./RunColumns";
 
-/** How much Claude did alone, the runs by who has them now, and the payment to decide. */
+/** The open runs in columns, and the payment to decide. */
 export function Dashboard({ home }: { home: Home }) {
   const { payments, decisions } = home;
   const [position, setPosition] = useState(0);
@@ -22,8 +21,7 @@ export function Dashboard({ home }: { home: Home }) {
 
   return (
     <div className="home">
-      <RunShare {...home} />
-      <RunList home={home} openRunId={payments[index]?.runId} onPayment={openPayment} />
+      <RunColumns home={home} openRunId={payments[index]?.runId} onPayment={openPayment} />
       <div className="home-payment" ref={card}><PaymentCard payments={payments} index={index} decisions={decisions} onMove={setPosition} /></div>
     </div>
   );
