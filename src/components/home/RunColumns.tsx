@@ -16,7 +16,7 @@ export function RunColumns({ home: { runs, waiting, payments }, openRunId, onPay
     { title: "Claude works", runs: runs.filter(({ how }) => how === "moving") },
   ];
   return (
-    <div className="columns">
+    <div className="open-runs">
       {columns.map(({ title, runs: listed }) => (
         <section key={title} aria-label={title}>
           <h2>{title} <span>{listed.length}</span></h2>

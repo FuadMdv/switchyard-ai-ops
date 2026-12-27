@@ -8,7 +8,7 @@ import { hasRole } from "@/server/access";
 import type { Queue } from "@/server/views/queue";
 import "./queue.css";
 
-const RETRIED_ROWS = 5;
+const RETRIED_ROWS = 3;
 
 /** What runs next, and what gave up? */
 export default async function QueuePage() {

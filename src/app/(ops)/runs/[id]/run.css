@@ -1,17 +1,55 @@
-/* One run: its way down the left side, the work and the choice next to it. */
+/* One run: its track across the page, and the open stop under it. */
 
 .back { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; color: var(--ink-3); }
 .back:hover { color: var(--ink); }
 .claim { white-space: nowrap; }
-.run { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 40px; margin-top: 30px; }
 
-.way li { display: grid; grid-template-columns: 20px minmax(0, 1fr); align-items: center; column-gap: 14px; padding: 12px 0; border-top: 1px solid var(--line); line-height: 1.35; }
-.way li:first-child { border-top: 0; }
-.way svg { color: var(--ink-3); }
-.way small { grid-column: 2; margin-top: 2px; }
-.way [data-state="ahead"] { color: var(--ink-3); }
-.way [data-state="waiting"] :is(span, svg) { color: var(--orange); }
-.way [data-state="failed"] :is(small, svg) { color: var(--red); }
+/* The track. It lights up from the left, as far as the run came. */
+.rail { display: grid; grid-template-columns: repeat(var(--stops), minmax(0, 1fr)); margin-top: 26px; }
+.rail li { position: relative; display: grid; }
+.rail li + li::before { content: ""; position: absolute; z-index: 1; top: 39px; right: calc(50% + 30px); left: calc(-50% + 30px); height: 2px; border-radius: 1px; background: var(--ink-2); transform-origin: left; }
+.rail li[data-state="ahead"]::before { background: var(--line); }
+.rail button { display: grid; align-content: start; justify-items: center; gap: 3px; padding: 18px 10px 20px; border: 0; border-radius: 18px 18px 0 0; background: none; line-height: 1.3; text-align: center; }
+.rail i { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 10px; border-radius: 50%; background: var(--solid); }
+.rail span { font-weight: 500; text-wrap: balance; }
+.rail small { font-size: 15px; }
+.rail button:hover i { background: #4d4d53; }
+.rail [data-state="ahead"] i { background: none; box-shadow: inset 0 0 0 2px var(--line); color: var(--ink-3); }
+.rail [data-state="ahead"] span { font-weight: 400; color: var(--ink-3); }
+.rail [data-state="current"] i { background: var(--ink); color: #111113; }
+.rail [data-state="waiting"] i { background: var(--orange); color: var(--orange-ink); }
+.rail [data-state="waiting"] small { color: var(--orange); }
+.rail [data-state="failed"] i { background: var(--red); color: #1f0302; }
+.rail [data-state="failed"] small { color: var(--red); }
+/* The open stop and what lies under it are one surface. */
+.rail [aria-pressed="true"] { background: var(--card); }
+.stop-open { position: relative; }
+.stop-open > .card { margin-top: -1px; box-shadow: none; }
+.rail:has(li:first-child [aria-pressed="true"]) + .stop-open > .card { border-top-left-radius: 0; }
+.rail:has(li:last-child [aria-pressed="true"]) + .stop-open > .card { border-top-right-radius: 0; }
+
+.step-open { min-height: 250px; padding: 30px 36px 34px; }
+.step-open h2 { font-size: 26px; letter-spacing: -0.035em; }
+.step-open header p { margin: 4px 0 26px; color: var(--ink-3); }
+.exchange { display: grid; grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); align-items: center; gap: 28px; padding: 24px 28px; border-radius: 12px; background: var(--well); }
+.exchange > svg { width: 24px; height: 24px; color: var(--orange); }
+.exchange dl { align-self: start; display: flex; flex-wrap: wrap; gap: 0 44px; }
+.exchange dt { flex-basis: 100%; margin-bottom: 14px; color: var(--ink-3); }
+.exchange dd { font-size: 26px; letter-spacing: -0.035em; }
+.exchange dd small { display: block; font-size: 15px; letter-spacing: 0; }
+.step-failures { margin-top: 18px; }
+.step-failures li { display: flex; gap: 20px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--ink-2); }
+.step-failures time { flex: none; color: var(--red); }
+.step-ahead { color: var(--ink-2); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .rail li::before { animation: lay 260ms backwards linear; animation-delay: calc(var(--turn) * 110ms); }
+  .rail i { animation: arrive 260ms backwards ease-out; animation-delay: calc(var(--turn) * 110ms); }
+  .stop-open > .card { animation: open-stop 260ms ease-out; }
+  @keyframes lay { from { scale: 0 1; } }
+  @keyframes arrive { from { opacity: 0; scale: 0.7; } }
+  @keyframes open-stop { from { opacity: 0.4; translate: 0 10px; } }
+}
 
 .run-work { padding: 32px 36px 34px; }
 .finding { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 32px 52px; }
@@ -32,6 +70,10 @@
 
 .decide { display: grid; gap: 12px; max-width: 620px; margin-top: 32px; }
 .decide:first-child { margin-top: 0; }
+.run-ahead p { max-width: 34em; }
+.run-ahead p + p { color: var(--ink-2); }
+.run-stop { margin-top: 28px; }
+.run-stop .decide { margin-top: 16px; }
 .amount { display: grid; gap: 6px; }
 .amount span { display: flex; align-items: center; padding: 0 12px; border-radius: 12px; background: var(--well); font-size: 20px; }
 .amount input { width: 100%; height: 46px; border: 0; outline: 0; background: none; }
@@ -43,11 +85,19 @@
 .run-history > p { color: var(--ink-3); }
 
 @media (max-width: 860px) {
-  .run { grid-template-columns: minmax(0, 1fr); gap: 24px; margin-top: 0; }
-  /* The work comes first on a phone, the way there after it. */
-  .way { order: 1; padding-inline: 18px; }
-  .run-work { padding: 22px 18px; }
+  /* On a phone the track runs down the side, and the open stop follows it. */
+  .rail { grid-template-columns: minmax(0, 1fr); margin-top: 0; padding-inline: 2px; }
+  .rail li + li::before { top: -12px; right: auto; left: 33px; width: 2px; height: 22px; transform-origin: top; }
+  .rail button { grid-template-columns: 40px minmax(0, 1fr) auto; align-items: center; justify-items: start; gap: 14px; padding: 10px 14px; border-radius: 14px; text-align: left; }
+  .rail i { width: 40px; height: 40px; margin: 0; }
+  .rail li:has([aria-pressed="true"]) + li::before { background: none; }
+  .stop-open { margin-top: 14px; }
+  .stop-open > .card { border-radius: 18px !important; }
+  .run-work, .step-open { padding: 22px 18px; }
+  .exchange { grid-template-columns: minmax(0, 1fr); gap: 16px; padding: 18px; }
+  .exchange > svg { rotate: 90deg; }
   .finding { grid-template-columns: minmax(0, 1fr); }
   .run-history { padding-inline: 18px; }
   .run-history li { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  @keyframes lay { from { scale: 1 0; } }
 }

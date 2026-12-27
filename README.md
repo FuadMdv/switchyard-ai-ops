@@ -23,7 +23,7 @@ An agent here is a workflow with fixed steps: ask a model, use a tool, choose a 
 |---|---|
 | Home `/` | Did the AI do its work, and what waits for me? The open runs in three columns (payments to approve, runs that stopped, runs Claude works on), a dash for every step, and the payment to approve with the estimate behind it. |
 | All runs `/runs` | How much did the AI do alone? A click on a day or the menu narrows the list. |
-| One run `/runs/RUN-1043` | What did Claude read, what did it find, and what is left for a person? |
+| One run `/runs/RUN-1043` | What did Claude read, what did it find, and what is left for a person? The steps stand on a rail, and each opens with what went in and what came back. |
 | Queue `/queue` | What runs next, what gave up, and what happened on every failed try? |
 | Processes `/processes` | Who does each step, how many runs went through it, and which ones stand there now? |
 | Prompts `/prompts` | May another version go live? Every version answers the same questions. One of them stands beside the live one with the wrong words marked. |
