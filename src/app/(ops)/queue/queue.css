@@ -12,7 +12,7 @@
 .tries { margin-top: 32px; }
 .page-head + .tries { margin-top: 0; }
 .tries h2 { margin-bottom: 14px; font-size: 18px; letter-spacing: -0.015em; color: var(--ink-2); }
-.tries > ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.tries > .gave-up { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
 .tries .card { display: block; height: 100%; padding: 20px 24px; }
 .tries .card:hover { background: var(--card-hover); }
 .tries .card > b { display: flex; align-items: center; gap: 10px; font-size: 19px; letter-spacing: -0.02em; }
@@ -24,14 +24,22 @@
 .tries [data-worked] svg { color: var(--green); }
 .tries ol b { font-weight: 400; color: var(--ink-3); }
 .tries time { color: var(--ink-3); font-variant-numeric: tabular-nums; }
-/* What waits for a person is wider than what has already worked. */
-.tries > .gave-up { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* What has already worked is told in one line each. */
+.again li + li { border-top: 1px solid var(--line); }
+.again a { display: grid; grid-template-columns: 20px 200px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 52px; }
+.again :is(svg, small) { color: var(--ink-3); }
+.again b { font-weight: 500; }
+.again span { color: var(--ink-2); }
+.again small { font-size: 15px; }
+.again a:hover b { color: var(--orange); }
 
 @media (max-width: 860px) {
   .work { align-items: stretch; flex-direction: column; }
   .departures { padding: 6px 18px; }
   .departures a { grid-template-columns: minmax(0, 1fr); gap: 12px; min-height: 0; }
   .departures time { font-size: 40px; }
-  .tries > ul, .tries > .gave-up { grid-template-columns: minmax(0, 1fr); }
+  .tries > .gave-up { grid-template-columns: minmax(0, 1fr); }
+  .again a { grid-template-columns: 20px minmax(0, 1fr); gap: 2px 12px; padding: 12px 0; }
+  .again :is(span, small) { grid-column: 2; }
   .tries .card { padding: 16px 18px; }
 }

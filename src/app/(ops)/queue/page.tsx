@@ -8,7 +8,7 @@ import { hasRole } from "@/server/access";
 import type { Queue } from "@/server/views/queue";
 import "./queue.css";
 
-const RETRIED_CARDS = 6;
+const RETRIED_ROWS = 5;
 
 /** What runs next, and what gave up? */
 export default async function QueuePage() {
@@ -47,7 +47,18 @@ export default async function QueuePage() {
       )}
       <section className="tries">
         <h2>{totals.firstTry} of {totals.steps} steps worked on the first try, these needed more</h2>
-        <ul>{retried.slice(0, RETRIED_CARDS).map((line) => <Tries key={line.id} line={line} />)}</ul>
+        <ul className="again">
+          {retried.slice(0, RETRIED_ROWS).map((line) => (
+            <li key={line.id}>
+              <Link href={`/runs/${line.runId}`}>
+                <ProcessIcon id={line.workflowId} />
+                <b>{line.stepTitle}</b>
+                <span>{plainError(line.failures.at(-1)?.error ?? line.lastError ?? "")}</span>
+                <small>{line.claimId}, {formatDay(line.createdAt)}</small>
+              </Link>
+            </li>
+          ))}
+        </ul>
       </section>
     </div>
   );
