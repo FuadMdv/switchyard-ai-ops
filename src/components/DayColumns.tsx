@@ -11,6 +11,7 @@ type DayColumnsProps = Pick<RunBoard, "days" | "runs" | "today"> & {
 const noon = (day: string) => new Date(`${day}T12:00:00Z`);
 const longFormat = new Intl.DateTimeFormat("en-US", { weekday: "long", month: "short", day: "numeric", timeZone: "UTC" });
 const shortFormat = new Intl.DateTimeFormat("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+export const shortDay = (day: string) => shortFormat.format(noon(day));
 export const dayName = (day: string, today: string) => (day === today ? "Today" : longFormat.format(noon(day)));
 
 /** From the top of a column to its bottom. */
@@ -42,7 +43,7 @@ export function DayColumns({ days, runs, busiest, today, shown, onShow }: DayCol
               {parts.map(({ how, count }) => <i key={how} data-how={how} style={{ height: `${(count / top) * 100}%` }} />)}
             </span>
             {/* On a phone only the first day, the Mondays and today have room for a date. */}
-            <small data-main={day === days[0] || day === today || noon(day).getUTCDay() === 1 || undefined}>{day === today ? "Today" : shortFormat.format(noon(day))}</small>
+            <small data-main={day === days[0] || day === today || noon(day).getUTCDay() === 1 || undefined}>{day === today ? "Today" : shortDay(day)}</small>
           </button>
         );
       })}

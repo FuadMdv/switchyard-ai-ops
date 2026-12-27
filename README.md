@@ -4,7 +4,7 @@ An internal platform where a company runs and controls its AI agents. The exampl
 
 An agent here is a workflow with fixed steps: ask a model, use a tool, choose a branch, wait for a person. The model reads and writes. Code decides what happens next and when money moves.
 
-![Home: payments to approve, runs that stopped, and the estimate behind one payment](docs/home.png)
+![Home: three figures, runs by day, the open runs, and the estimate behind one payment](docs/home.png)
 
 ## What works
 
@@ -21,7 +21,7 @@ An agent here is a workflow with fixed steps: ask a model, use a tool, choose a 
 
 | Screen | The question it answers |
 |---|---|
-| Home `/` | Did the AI do its work, and what waits for me? The open runs in three columns (payments to approve, runs that stopped, runs Claude works on), a dash for every step, and the payment to approve with the estimate behind it. |
+| Home `/` | Did the AI do its work, and what waits for me? Three figures, the runs by day, the open runs with a dash for every step, and the payment to approve with the estimate behind it. A click on a day lists its runs. |
 | All runs `/runs` | How much did the AI do alone? A click on a day or the menu narrows the list. |
 | One run `/runs/RUN-1043` | What did Claude read, what did it find, and what is left for a person? The steps stand on a rail, and each opens with what went in and what came back. |
 | Queue `/queue` | What runs next, what gave up, and what happened on every failed try? |

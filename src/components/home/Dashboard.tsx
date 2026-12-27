@@ -2,13 +2,16 @@
 
 import { useRef, useState } from "react";
 import type { Home } from "@/server/views/home";
+import { DayChart } from "./DayChart";
+import { Figures } from "./Figures";
 import { PaymentCard } from "./PaymentCard";
-import { RunColumns } from "./RunColumns";
+import { RunTable } from "./RunTable";
 
-/** The open runs in columns, and the payment to decide. */
+/** Three figures, the runs by day, the open runs, and on the right the payment to decide. */
 export function Dashboard({ home }: { home: Home }) {
   const { payments, decisions } = home;
   const [position, setPosition] = useState(0);
+  const [day, setDay] = useState<string | null>(null);
   const card = useRef<HTMLDivElement>(null);
   // A decision makes the list shorter, so the position may point past its end.
   const index = Math.min(position, payments.length - 1);
@@ -21,7 +24,11 @@ export function Dashboard({ home }: { home: Home }) {
 
   return (
     <div className="home">
-      <RunColumns home={home} openRunId={payments[index]?.runId} onPayment={openPayment} />
+      <div className="home-work">
+        <Figures home={home} />
+        <DayChart days={home.days} runs={home.runs} today={home.today} shown={day} onShow={setDay} />
+        <RunTable home={home} day={day} openRunId={payments[index]?.runId} onPayment={openPayment} onClear={() => setDay(null)} />
+      </div>
       <div className="home-payment" ref={card}><PaymentCard payments={payments} index={index} decisions={decisions} onMove={setPosition} /></div>
     </div>
   );

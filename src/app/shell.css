@@ -5,10 +5,14 @@
 .brand { display: flex; align-items: center; gap: 12px; padding: 0 6px 8px; line-height: 1.25; }
 .brand > i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 11px; background: var(--orange); color: var(--orange-ink); }
 .brand b, .brand small, .person b, .person small { display: block; }
-.side nav h2 { padding: 22px 12px 8px; font-size: 14px; font-weight: 400; color: var(--ink-3); }
+.side nav h2 { padding: 22px 10px 8px; font-size: 14px; font-weight: 400; color: var(--ink-3); }
+/* A line runs down from the title of a group and turns to each of its pages. */
+.side nav .nav-item { position: relative; margin-left: 24px; }
+.side nav .nav-item::before { content: ""; position: absolute; left: -12px; bottom: 50%; width: 8px; height: 46px; border: solid #3a3a3e; border-width: 0 0 1px 1px; border-radius: 0 0 0 7px; }
+.side nav h2 + .nav-item::before { height: 26px; }
 .nav-item { display: flex; align-items: center; gap: 12px; height: 44px; padding: 0 12px; border-radius: 12px; color: var(--ink-2); }
 .nav-item:hover { color: var(--ink); }
-.nav-item[aria-current] { background: #29292c; box-shadow: var(--edge); color: var(--ink); font-weight: 500; }
+.nav-item[aria-current] { background: #2b2b2e; box-shadow: var(--edge); color: var(--ink); font-weight: 500; }
 .nav-item[aria-current] svg { color: var(--orange); }
 .nav-item b { margin-left: auto; font: 500 15px var(--mono); color: var(--orange); }
 

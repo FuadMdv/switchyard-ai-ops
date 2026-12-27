@@ -18,7 +18,7 @@ export default async function HomePage() {
       <header className="page-head">
         <div>
           <h1>{waiting === 0 ? "No run waits for a person" : waiting === 1 ? "One run waits for a person" : `${capitalize(countWord(waiting))} runs wait for a person`}</h1>
-          <p>{dateFormat.format(new Date(`${home.today}T12:00:00Z`))}. Claude finished {home.totals.alone} of {home.totals.runs} insurance runs alone.</p>
+          <p>{dateFormat.format(new Date(`${home.today}T12:00:00Z`))}</p>
         </div>
         {hasRole(person, "operator") && <StartRun workflows={workflows} claimIds={claimIds} isMain={false} />}
       </header>
