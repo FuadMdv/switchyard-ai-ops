@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Bars } from "@/components/Bars";
 import { dayName, shortDay } from "@/components/DayColumns";
 import type { Home } from "@/server/views/home";
 import type { BoardRun } from "@/server/views/run-board";
@@ -18,23 +19,17 @@ export function DayChart({ days, runs, today, shown, onShow }: DayChartProps) {
   const busiest = Math.max(1, ...counted.map(({ count }) => count));
   // Until a day is picked, the busiest one is lit.
   const lit = shown ?? counted.findLast(({ count }) => count === busiest)?.day;
-  const top = Math.ceil((busiest + 1) / 2) * 2;
 
   return (
-    <section className="card day-chart">
+    <section className="card bar-chart">
       <header>
         <h2>Runs by day</h2>
         <div className="tabs">{KINDS.map((each) => <button key={each.name} aria-pressed={each === kind} onClick={() => setKind(each)}>{each.name}</button>)}</div>
       </header>
-      <div className="day-bars">
-        <div className="day-scale" aria-hidden>{[top, top / 2, 0].map((value) => <span key={value}>{value}</span>)}</div>
-        {counted.map(({ day, count }) => (
-          <button key={day} aria-pressed={day === lit} aria-label={`${dayName(day, today)}: ${count} runs`} onClick={() => onShow(shown === day ? null : day)}>
-            <span><i style={{ height: `${(count / top) * 100}%` }}><b>{count}</b></i></span>
-            <small>{day === today ? "Today" : shortDay(day)}</small>
-          </button>
-        ))}
-      </div>
+      <Bars
+        bars={counted.map(({ day, count }) => ({ id: day, label: day === today ? "Today" : shortDay(day), count, says: `${dayName(day, today)}: ${count} runs` }))}
+        litId={lit} onPress={(day) => onShow(shown === day ? null : day)}
+      />
     </section>
   );
 }

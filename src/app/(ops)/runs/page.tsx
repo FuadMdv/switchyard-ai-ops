@@ -7,12 +7,12 @@ import "./runs.css";
 /** How much did the AI do alone, and where did it need a person? */
 export default async function RunsPage() {
   const [person, opened] = await Promise.all([currentPerson(), platform()]);
-  const [{ totals, ...board }, { workflows }, claimIds] = await Promise.all([runBoard(opened, person), workflowsView(opened), claimIdsOf(opened)]);
+  const [board, { workflows }, claimIds] = await Promise.all([runBoard(opened, person), workflowsView(opened), claimIdsOf(opened)]);
 
   return (
     <div className="page">
       <header className="page-head">
-        <h1>{totals.alone} of {totals.runs} runs finished alone</h1>
+        <h1>{board.totals.alone} of {board.totals.runs} runs finished alone</h1>
         {hasRole(person, "operator") && <StartRun workflows={workflows} claimIds={claimIds} />}
       </header>
       <RunBoard {...board} />

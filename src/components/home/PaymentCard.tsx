@@ -17,7 +17,7 @@ export function PaymentCard({ payments, index, decisions, onMove }: PaymentCardP
   const payment = payments[index];
 
   return (
-    <section className="card payment" aria-label="The payment to decide">
+    <section className="card panel payment" aria-label="The payment to decide">
       <header>
         <h2><ReceiptText /> {!payment ? "Payments" : payment.canDecide ? "Approve this payment?" : "Waits for approval"}</h2>
         {payments.length > 1 && (
@@ -64,7 +64,7 @@ function PaymentCase({ payment, earlier, onDecided }: PaymentCaseProps) {
         </dl>
       )}
       {earlier && <p className="payment-earlier">{earlier.decidedBy} {earlier.status} it on {formatDay(earlier.decidedAt)}: “{earlier.note}”</p>}
-      <div className="payment-end">
+      <div className="panel-end">
         {canDecide ? <Decision payment={payment} onDecided={onDecided} /> : <p>{objection}</p>}
         <Link className="more" href={`/runs/${runId}`}>See the whole run <ArrowUpRight /></Link>
       </div>
@@ -76,5 +76,5 @@ function PaymentCase({ payment, earlier, onDecided }: PaymentCaseProps) {
 function Finding({ summary }: { summary: string }) {
   const sentences = summary.split(/(?<=\.) /);
   const rest = sentences.slice(0, -1).join(" ");
-  return <div className="payment-finding"><ScanText /><p>{sentences.at(-1)}{rest && <span>{rest}</span>}</p></div>;
+  return <div className="panel-finding"><ScanText /><p>{sentences.at(-1)}{rest && <span>{rest}</span>}</p></div>;
 }

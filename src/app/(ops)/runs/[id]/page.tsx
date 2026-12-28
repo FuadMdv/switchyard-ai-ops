@@ -1,7 +1,8 @@
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Cpu, History, ListChecks, UserRound } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Decide } from "@/components/Decide";
+import { Figure, Figures } from "@/components/Figures";
 import { Finding } from "@/components/runs/Finding";
 import { RunRail, type Stop } from "@/components/runs/RunRail";
 import { StepFacts } from "@/components/runs/StepFacts";
@@ -49,6 +50,14 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         </div>
       </header>
 
+      <div className="board">
+      <div className="board-work">
+      <Figures>
+        <Figure icon={<ListChecks />} name="Steps done" value={steps.filter(({ state, kind }) => state === "done" && kind !== "end").length} note={`of ${steps.filter(({ kind }) => kind !== "end").length}`} />
+        <Figure icon={<Cpu />} name="Models cost" value={formatCost(run.costDollars)} note={`${run.modelCalls.length} ${run.modelCalls.length === 1 ? "answer" : "answers"}`} />
+        <Figure icon={<UserRound />} name="Started by" value={run.startedBy === "system" ? "New claim" : run.startedBy} />
+      </Figures>
+      <div>
       <RunRail
         key={`${main.id} ${run.status}`}
         stops={steps.map(({ id, title, kind, state, ...step }) => ({ id, title, kind, state, note: noteOf({ state, ...step }) }))}
@@ -56,18 +65,20 @@ export default async function RunPage({ params }: { params: Promise<{ id: string
         panels={Object.fromEntries(steps.map((step) => [step.id, step === main ? work : <StepFacts key={step.id} run={run} step={step} today={today}>{step.kind === "ai" && step.state === "done" && run.result && <Finding {...run.result} />}</StepFacts>]))}
       />
 
-      <details className="run-history">
-        <summary>History, {events.length} {events.length === 1 ? "entry" : "entries"}</summary>
+      </div>
+      </div>
+      <section className="card panel run-history">
+        <header><h2><History /> History</h2></header>
         <ol>
           {events.map((event) => (
             <li key={event.sequence}>
-              <time>{formatWhen(event.at, today)}</time>
-              <p>{eventSentence(event.type, event.data)}<small>{[event.stepTitle, event.actor].filter(Boolean).join(", ")}</small></p>
+              <p>{eventSentence(event.type, event.data)}</p>
+              <small>{[formatWhen(event.at, today), event.stepTitle, event.actor].filter(Boolean).join(", ")}</small>
             </li>
           ))}
         </ol>
-        <p>Started by {run.startedBy === "system" ? "an incoming claim" : run.startedBy}. The models cost {formatCost(run.costDollars)}.</p>
-      </details>
+      </section>
+      </div>
     </div>
   );
 }

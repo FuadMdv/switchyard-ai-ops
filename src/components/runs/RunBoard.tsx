@@ -1,12 +1,13 @@
 "use client";
 
-import { ChartColumn, X } from "lucide-react";
-import Link from "next/link";
-import { useState } from "react";
-import { formatTime, formatTook } from "@/lib/words";
+import { CircleCheckBig, LoaderCircle, UserRoundCheck, X } from "lucide-react";
+import { useRef, useState } from "react";
+import { formatTime } from "@/lib/words";
 import type { BoardRun, RunBoard as Board } from "@/server/views/run-board";
-import { ColumnsKey, DayColumns, dayName } from "../DayColumns";
-import { ProcessIcon } from "../ProcessIcon";
+import { ColumnsKey, DayColumns, dayName, shortDay } from "../DayColumns";
+import { Figure, Figures, percentOf } from "../Figures";
+import { RunPanel } from "./RunPanel";
+import { RunRow } from "./RunRow";
 
 const FILTERS: { id: string; label: string; holds: (run: BoardRun) => boolean }[] = [
   { id: "all", label: "All runs", holds: () => true },
@@ -18,51 +19,56 @@ const FILTERS: { id: string; label: string; holds: (run: BoardRun) => boolean }[
 ];
 const FIRST_ROWS = 7;
 
-/** The columns pick a day, the menu picks a kind of ending, the list shows the runs that match both. */
-export function RunBoard({ days, runs, today }: Omit<Board, "totals">) {
+/** The columns pick a day, the menu picks a kind of ending, and the chosen run opens in the panel. */
+export function RunBoard({ days, runs, today, totals }: Board) {
   const [filterId, setFilter] = useState("all");
   const [day, setDay] = useState<string | null>(null);
-  const [isOpen, setOpen] = useState(false);
+  const [showsAll, setShowsAll] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const panel = useRef<HTMLDivElement>(null);
   const filter = FILTERS.find(({ id }) => id === filterId)!;
   const matching = runs.filter((run) => filter.holds(run) && (day === null || run.day === day));
-  const shown = isOpen || day ? matching : matching.slice(0, FIRST_ROWS);
+  const shown = showsAll || day ? matching : matching.slice(0, FIRST_ROWS);
+  const open = matching.find(({ id }) => id === openId) ?? matching[0];
   const busiest = Math.max(1, ...days.map((each) => runs.filter((run) => run.day === each).length));
-  const shownDays = [...new Set(shown.map((run) => run.day))];
+
+  function openRun(id: string) {
+    setOpenId(id);
+    // On a phone the panel is above the list, out of sight.
+    panel.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }
 
   return (
-    <>
-      <section className="card run-chart">
-        <header><h2><ChartColumn /> Runs by day</h2><ColumnsKey runs={runs} /></header>
-        <DayColumns days={days} runs={runs.filter(filter.holds)} busiest={busiest} today={today} shown={day} onShow={setDay} />
-      </section>
-      <div className="run-filters">
-        <select className="input" aria-label="Which runs" value={filterId} onChange={(event) => setFilter(event.target.value)}>
-          {FILTERS.map(({ id, label, holds }) => {
-            const count = runs.filter(holds).length;
-            return count > 0 && <option key={id} value={id}>{label}, {count}</option>;
-          })}
-        </select>
-        {day && <button className="btn" onClick={() => setDay(null)}>{dayName(day, today)} <X /></button>}
-      </div>
-      {shownDays.map((shownDay) => (
-        <section key={shownDay} className="run-day-list">
-          <h2>{dayName(shownDay, today)}</h2>
-          <ul>
-            {shown.filter((run) => run.day === shownDay).map((run) => (
-              <li key={run.id}>
-                <Link href={`/runs/${run.id}`}>
-                  <ProcessIcon id={run.workflowId} />
-                  <span>{run.workflowTitle}<small>{run.claimId}, {formatTime(run.createdAt)}</small></span>
-                  <span data-waits={run.waits || undefined}>{run.result}</span>
-                  <span className="num">{run.how === "moving" || run.waits ? "Open" : "Took"} {formatTook(run.tookMs)}</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+    <div className="board">
+      <div className="board-work">
+        <Figures>
+          <Figure icon={<CircleCheckBig />} name="Finished alone" value={totals.alone} note={percentOf(totals.alone, totals.runs)} />
+          <Figure icon={<UserRoundCheck />} name="Needed a person" value={totals.person} note={percentOf(totals.person, totals.runs)} />
+          <Figure icon={<LoaderCircle />} name="Still working" value={totals.moving} note="right now" />
+        </Figures>
+        <section className="card run-chart">
+          <header><h2>Runs by day</h2><ColumnsKey runs={runs} /></header>
+          <DayColumns days={days} runs={runs.filter(filter.holds)} busiest={busiest} today={today} shown={day} onShow={setDay} />
         </section>
-      ))}
-      {matching.length === 0 && <p className="run-none">No such runs on this day. Pick another column or clear the day.</p>}
-      {shown.length < matching.length && <button className="btn run-more" onClick={() => setOpen(true)}>Show all {matching.length} runs</button>}
-    </>
+        <section className="card rows">
+          <header>
+            <h2>{day ? dayName(day, today) : "Newest first"} <span>{matching.length}</span></h2>
+            {day && <button className="btn" onClick={() => setDay(null)}>All days <X /></button>}
+            <select className="run-filter" aria-label="Which runs" value={filterId} onChange={(event) => setFilter(event.target.value)}>
+              {FILTERS.map(({ id, label, holds }) => {
+                const count = runs.filter(holds).length;
+                return count > 0 && <option key={id} value={id}>{label}, {count}</option>;
+              })}
+            </select>
+          </header>
+          <ul>
+            {shown.map((run) => <li key={run.id}><button aria-pressed={run === open} onClick={() => openRun(run.id)}><RunRow run={run} time={run.day === today ? formatTime(run.createdAt) : shortDay(run.day)} /></button></li>)}
+          </ul>
+          {matching.length === 0 && <p>No such runs on this day. Pick another column or clear the day.</p>}
+          {shown.length < matching.length && <button className="btn run-more" onClick={() => setShowsAll(true)}>Show all {matching.length} runs</button>}
+        </section>
+      </div>
+      <div className="board-side" ref={panel}>{open && <RunPanel run={open} today={today} />}</div>
+    </div>
   );
 }

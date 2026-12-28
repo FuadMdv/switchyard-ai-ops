@@ -1,45 +1,12 @@
-/* Queue: the next departures large, then the steps that failed, each told try by try. */
+/* Queue: the next steps, the ones that needed help, and on the right the ones that gave up. */
 
 .work { display: flex; align-items: center; gap: 14px; }
-.departures { padding: 14px 36px; }
-.departures li + li { border-top: 1px solid var(--line); }
-.departures a { display: grid; grid-template-columns: 150px minmax(0, 1fr); align-items: center; gap: 28px; min-height: 104px; padding: 16px 0; }
-.departures time { font-size: 38px; line-height: 1; letter-spacing: -0.055em; white-space: nowrap; }
-.departures b { font-size: 20px; letter-spacing: -0.02em; }
-.departures small { display: block; margin-top: 3px; font-size: 16px; }
-.departures a:hover b { color: var(--orange); }
+.queue-next .rows-end { font-size: 22px; letter-spacing: -0.035em; color: var(--ink); }
+.rows li a:has(> :nth-child(3):last-child) { grid-template-columns: 36px minmax(0, 1fr) auto; }
 
-.tries { margin-top: 32px; }
-.page-head + .tries { margin-top: 0; }
-.tries h2 { margin-bottom: 14px; font-size: 18px; letter-spacing: -0.015em; color: var(--ink-2); }
-.tries > .gave-up { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.tries .card { display: block; height: 100%; padding: 20px 24px; }
-.tries .card:hover { background: var(--card-hover); }
-.tries .card > b { display: flex; align-items: center; gap: 10px; font-size: 19px; letter-spacing: -0.02em; }
-.tries .card > b svg { color: var(--ink-3); }
-.tries .card > small { display: block; margin: 2px 0 12px 28px; font-size: 15px; }
-.tries ol li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; gap: 10px; padding: 9px 0; border-top: 1px solid var(--line); color: var(--ink-2); line-height: 1.35; }
-.tries ol svg { margin-top: 2px; color: var(--red); }
-.tries [data-worked] { color: var(--ink); }
-.tries [data-worked] svg { color: var(--green); }
-.tries ol b { font-weight: 400; color: var(--ink-3); }
-.tries time { color: var(--ink-3); font-variant-numeric: tabular-nums; }
-/* What has already worked is told in one line each. */
-.again li + li { border-top: 1px solid var(--line); }
-.again a { display: grid; grid-template-columns: 20px 200px minmax(0, 1fr) auto; align-items: center; gap: 14px; min-height: 52px; }
-.again :is(svg, small) { color: var(--ink-3); }
-.again b { font-weight: 500; }
-.again span { color: var(--ink-2); }
-.again small { font-size: 15px; }
-.again a:hover b { color: var(--orange); }
+.gave-up + .gave-up { margin-top: 10px; }
+.gave-up:hover { background: #323237; }
+.gave-up strong { margin: 24px 0 14px; font-size: 32px; letter-spacing: -0.045em; }
+.gave-up em { color: var(--orange); white-space: normal; }
 
-@media (max-width: 860px) {
-  .work { align-items: stretch; flex-direction: column; }
-  .departures { padding: 6px 18px; }
-  .departures a { grid-template-columns: minmax(0, 1fr); gap: 12px; min-height: 0; }
-  .departures time { font-size: 40px; }
-  .tries > .gave-up { grid-template-columns: minmax(0, 1fr); }
-  .again a { grid-template-columns: 20px minmax(0, 1fr); gap: 2px 12px; padding: 12px 0; }
-  .again :is(span, small) { grid-column: 2; }
-  .tries .card { padding: 16px 18px; }
-}
+@media (max-width: 860px) { .work { align-items: stretch; flex-direction: column; } }

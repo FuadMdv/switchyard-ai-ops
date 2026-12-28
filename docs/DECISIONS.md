@@ -17,5 +17,5 @@ picture first. Columns by day, a list and a card with the decision need no expla
 **A weekend without runs has no column.** The office is closed then, and an empty place looked like missing data. A weekend
 day with a run is shown.
 
-**A payment opens next to the list, every other run on its own page.** A payment needs one look and one button. The other
-stopped runs need the history of their steps.
+**A list keeps what you chose beside it.** A payment, a run and a tool open in the panel on the right, so nobody loses
+their place in the list. The full history of a run has its own page, one press away.

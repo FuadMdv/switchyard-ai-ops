@@ -1,4 +1,6 @@
+import { Banknote, CircleCheckBig, RotateCcw, Wallet } from "lucide-react";
 import Link from "next/link";
+import { Figure, Figures } from "@/components/Figures";
 import { StepTrack } from "@/components/processes/StepTrack";
 import { ProcessIcon } from "@/components/ProcessIcon";
 import { formatDollars } from "@/lib/format";
@@ -14,24 +16,18 @@ export default async function ProcessesPage({ searchParams }: { searchParams: Pr
   const pays = process.steps.some(({ kind }) => kind === "approval");
   return (
     <div className="page">
-      <header className="page-head"><h1>{process.title}</h1></header>
+      <header className="page-head"><div><h1>{process.title}</h1><p>{process.purpose}</p></div></header>
       <nav className="tabs" aria-label="Processes">
         {workflows.map((item) => <Link key={item.id} href={`/processes?id=${item.id}`} aria-current={item === process || undefined}><ProcessIcon id={item.id} /> {item.title}</Link>)}
       </nav>
+      <Figures>
+        <Figure icon={<CircleCheckBig />} name="Finished runs" value={process.finished} note={`of ${process.runs}`} />
+        {pays && <Figure icon={<Banknote />} name="Pays alone up to" value={formatDollars(paymentLimitCents)} note="then asks" />}
+        <Figure icon={<Wallet />} name="Model limit" value={formatCost(process.dailyBudgetDollars)} note="a day" />
+        <Figure icon={<RotateCcw />} name="Tries" value={process.maxAttempts} note="for a step" />
+      </Figures>
       <StepTrack steps={process.steps} />
-      <div className="process-below">
-        <p>{process.purpose}</p>
-        <dl>
-          {pays && <div><dt>Pays alone up to</dt><dd>{formatDollars(paymentLimitCents)}</dd></div>}
-          <div><dt>Model limit a day</dt><dd>{formatCost(process.dailyBudgetDollars)}</dd></div>
-          <div><dt>Tries for a step</dt><dd>{process.maxAttempts}</dd></div>
-          <div><dt>Finished runs</dt><dd>{process.finished} of {process.runs}</dd></div>
-        </dl>
-        <details>
-          <summary>Tools it may use, {process.allowedTools.length}</summary>
-          <p>{process.allowedTools.map((name) => tools.find((tool) => tool.name === name)?.title ?? name).join(", ")}</p>
-        </details>
-      </div>
+      <p className="process-tools">May use {process.allowedTools.map((name) => tools.find((tool) => tool.name === name)?.title ?? name).join(", ").toLowerCase()}</p>
     </div>
   );
 }

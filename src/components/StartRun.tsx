@@ -5,9 +5,9 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { useSend } from "./use-send";
 
-type StartRunProps = { workflows: { id: string; title: string }[]; claimIds: string[]; isMain?: boolean };
+type StartRunProps = { workflows: { id: string; title: string }[]; claimIds: string[] };
 
-export function StartRun({ workflows, claimIds, isMain = true }: StartRunProps) {
+export function StartRun({ workflows, claimIds }: StartRunProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const { send, error, isSending } = useSend();
@@ -22,7 +22,7 @@ export function StartRun({ workflows, claimIds, isMain = true }: StartRunProps) 
 
   return (
     <>
-      <button className={isMain ? "btn btn-primary" : "btn"} onClick={() => dialog.current?.showModal()}><Plus /> Start a run</button>
+      <button className="btn" onClick={() => dialog.current?.showModal()}><Plus /> Start a run</button>
       <dialog ref={dialog}>
         <form onSubmit={start}>
           <header><h2>Start a run</h2><button type="button" className="icon-btn" aria-label="Close" onClick={() => dialog.current?.close()}><X /></button></header>

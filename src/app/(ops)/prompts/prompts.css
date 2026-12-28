@@ -1,18 +1,19 @@
 /* Prompts: the test questions on the left, and the answers of two versions on the right. */
 
-.answers { display: grid; grid-template-columns: 290px minmax(0, 1fr); gap: 24px; align-items: start; margin-top: 18px; }
-.questions-list button { display: grid; grid-template-columns: 18px minmax(0, 1fr); gap: 12px; width: 100%; padding: 12px 14px; border: 0; border-radius: 12px; background: none; color: var(--ink-2); text-align: left; line-height: 1.35; }
-.questions-list button:hover { background: var(--card); }
-.questions-list [aria-pressed="true"] { background: var(--card-hover); color: var(--ink); }
-.questions-list svg { margin-top: 2px; color: var(--ink-3); }
-.questions-list small { display: block; }
+.answers { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+.tabs + .figures { margin-top: 16px; }
+.questions-list li button { grid-template-columns: 36px minmax(0, 1fr); }
 .answers .fails, .questions-list .fails { color: var(--red); }
 
-.answers .tabs { margin: 0 0 14px; }
-.answers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.answers .tabs { margin-bottom: 10px; }
+.answers > div { display: flex; flex-direction: column; }
+.answers-grid { flex: 1; }
+.answers-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
 .answers-grid > li { display: flex; flex-direction: column; padding: 18px 20px 16px; }
 .answers-grid header { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 46px; }
 .answers-grid h2 { font-size: 19px; letter-spacing: -0.02em; }
+.answers-grid h2 { display: block; }
+.answers-grid header > .quiet { white-space: nowrap; }
 .answers-grid h2 small { display: block; font-weight: 400; letter-spacing: 0; }
 .answer-text { flex: 1; margin: 14px 0; padding: 16px 18px; border-radius: 10px; background: #0c0c0d; line-height: 1.5; }
 .answer-text h3 { margin-bottom: 8px; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
@@ -24,7 +25,8 @@
 .release { display: flex; flex-wrap: wrap; gap: 8px; }
 .release .input { flex: 1 1 150px; }
 .release .bad { width: 100%; }
-.prompt-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 56px; padding: 30px 4px 0; }
+.prompt-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+.prompt-more .card { padding: 15px 20px; }
 .prompt-more pre { margin-bottom: 14px; font: 15px/1.6 var(--mono); letter-spacing: -0.02em; white-space: pre-wrap; color: var(--ink-2); }
 .prompt-more li { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 16px; padding: 8px 0; }
 .prompt-more time { color: var(--ink-3); }
@@ -36,6 +38,6 @@
 }
 @media (max-width: 860px) {
   .answers-grid { grid-template-columns: minmax(0, 1fr); }
-  .prompt-more { grid-template-columns: minmax(0, 1fr); padding-inline: 4px; }
+  .prompt-more { grid-template-columns: minmax(0, 1fr); }
   .prompt-note { padding-inline: 4px; }
 }

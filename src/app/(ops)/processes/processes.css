@@ -1,8 +1,9 @@
-/* Processes: the steps of the chosen process from left to right, and its limits in one line. */
+/* Processes: the steps of the chosen process from left to right. */
 
-.track { display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); gap: 0 22px; margin-top: 20px; }
+.track { display: grid; grid-template-columns: repeat(var(--steps), minmax(0, 1fr)); gap: 0 22px; margin-top: 14px; }
+.tabs + .figures { margin-top: 16px; }
 .track > li { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
-.stop { position: relative; display: flex; flex-direction: column; min-height: 330px; padding: 18px; }
+.stop { position: relative; display: flex; flex-direction: column; min-height: 300px; padding: 18px; }
 .stop > span { display: flex; align-items: center; gap: 9px; color: var(--ink-3); }
 .stop h2 { margin-top: 14px; font-size: 19px; line-height: 1.25; letter-spacing: -0.02em; }
 .stop ul { margin-top: 14px; }
@@ -16,21 +17,15 @@
 .track [data-kind="ai"] .stop > span { color: var(--ink); }
 .track [data-kind="approval"] .stop > span svg { color: var(--orange); }
 /* A run that stands here hangs under its step. */
-.standing { display: block; margin-top: 10px; padding: 12px 18px; border-radius: 12px; background: var(--solid); line-height: 1.3; }
-.standing[data-stuck] { background: var(--orange); color: var(--orange-ink); }
-.standing[data-stuck]:hover { background: #ff8238; }
-.standing :is(b, small) { display: block; color: inherit; }
+.standing { display: block; margin-top: 10px; padding: 12px 18px; border-radius: 12px; background: #2a2a2e; line-height: 1.3; }
+.standing:hover { background: #343439; }
+.standing :is(b, small) { display: block; }
+.standing[data-stuck] small { color: var(--orange); }
 
-.process-below { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 18px 72px; padding: 30px 4px 0; }
-.process-below p { max-width: 24em; font-size: 18px; line-height: 1.45; color: var(--ink-2); }
-.process-below dl { display: flex; gap: 48px; }
-.process-below dt { color: var(--ink-3); }
-.process-below dd { margin-top: 2px; font-size: 26px; letter-spacing: -0.035em; }
-.process-below details { grid-column: 1 / -1; }
+.process-tools { margin-top: 16px; padding-inline: 4px; color: var(--ink-3); }
 
 @media (max-width: 1200px) {
   .track { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 8px; }
-  .process-below { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 860px) {
   .track { grid-template-columns: minmax(0, 1fr); }
@@ -40,6 +35,5 @@
   .stop p { padding-top: 10px; }
   .stop p b { font-size: 26px; }
   .stop > svg { display: none; }
-  .process-below { padding-inline: 18px; }
-  .process-below dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+  .tabs + .figures { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }

@@ -21,16 +21,19 @@ export function VersionAnswers({ promptId, candidates, cases, canRelease }: Vers
 
   return (
     <div className="answers">
-      <ul className="questions-list" aria-label="Test questions">
+      <section className="card rows questions-list">
+        <header><h2>Test questions <span>{cases.length}</span></h2></header>
+        <ul>
         {cases.map(({ id, title }) => (
           <li key={id}>
             <button aria-pressed={id === caseId} onClick={() => setCaseId(id)}>
-              {failsOn(id) ? <X className="fails" /> : <Check />}
-              <span>{title}{failsOn(id) > 0 && <small>{failsOn(id)} of {candidates.length} fail</small>}</span>
+              <i>{failsOn(id) ? <X className="fails" /> : <Check />}</i>
+              <span>{title}<small>{failsOn(id) ? `${failsOn(id)} of ${candidates.length} fail` : "All pass"}</small></span>
             </button>
           </li>
         ))}
-      </ul>
+        </ul>
+      </section>
       <div>
         {others.length > 1 && (
           <div className="tabs" role="group" aria-label="Version to compare with the live one">

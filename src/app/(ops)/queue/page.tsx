@@ -1,5 +1,6 @@
-import { Check, X } from "lucide-react";
+import { CircleCheckBig, ListOrdered, TriangleAlert } from "lucide-react";
 import Link from "next/link";
+import { Figure, Figures, percentOf } from "@/components/Figures";
 import { ProcessIcon } from "@/components/ProcessIcon";
 import { WorkButton } from "@/components/WorkButton";
 import { capitalize, countWord, formatDay, formatTime, plainError } from "@/lib/words";
@@ -8,7 +9,7 @@ import { hasRole } from "@/server/access";
 import type { Queue } from "@/server/views/queue";
 import "./queue.css";
 
-const RETRIED_ROWS = 3;
+const RETRIED_ROWS = 5;
 
 /** What runs next, and what gave up? */
 export default async function QueuePage() {
@@ -22,62 +23,54 @@ export default async function QueuePage() {
         {hasRole(person, "operator") && <WorkButton hasWork={due.length > 0} />}
       </header>
 
-      {next.length > 0 && (
-        <ol className="card departures">
-          {next.map((line) => (
-            <li key={line.id}>
-              <Link href={`/runs/${line.runId}`}>
-                <time>{line.runAfter > now ? formatTime(line.runAfter) : "Now"}</time>
-                <span>
-                  <b>{line.stepTitle}</b>
-                  <small>{line.workflowTitle}, {line.claimId}</small>
-                  {line.lastError && <small>Try {line.attempt + 1} of {line.maxAttempts}. {plainError(line.lastError)}</small>}
-                </span>
-              </Link>
-            </li>
-          ))}
-        </ol>
-      )}
-
-      {dead.length > 0 && (
-        <section className="tries">
-          <h2>{capitalize(countWord(dead.length))} gave up and {dead.length === 1 ? "waits" : "wait"} for a person</h2>
-          <ul className="gave-up">{dead.map((line) => <Tries key={line.id} line={line} />)}</ul>
-        </section>
-      )}
-      <section className="tries">
-        <h2>{totals.firstTry} of {totals.steps} steps worked on the first try, these needed more</h2>
-        <ul className="again">
-          {retried.slice(0, RETRIED_ROWS).map((line) => (
-            <li key={line.id}>
-              <Link href={`/runs/${line.runId}`}>
-                <ProcessIcon id={line.workflowId} />
-                <b>{line.stepTitle}</b>
-                <span>{plainError(line.failures.at(-1)?.error ?? line.lastError ?? "")}</span>
-                <small>{line.claimId}, {formatDay(line.createdAt)}</small>
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
+      <div className="board">
+        <div className="board-work">
+          <Figures>
+            <Figure icon={<ListOrdered />} name="In line" value={next.length} note={`${due.length} due now`} />
+            <Figure icon={<TriangleAlert />} name="Gave up" value={dead.length} note="wait for a person" />
+            <Figure icon={<CircleCheckBig />} name="Worked at once" value={percentOf(totals.firstTry, totals.steps)} note={`${totals.firstTry} of ${totals.steps}`} />
+          </Figures>
+          <section className="card rows queue-next">
+            <header><h2>Next in line <span>{next.length}</span></h2></header>
+            <ol>{next.map((line) => <li key={line.id}><Line line={line} note={line.lastError && `Try ${line.attempt + 1} of ${line.maxAttempts}. ${plainError(line.lastError)}`} time={line.runAfter > now ? formatTime(line.runAfter) : "Now"} /></li>)}</ol>
+            {next.length === 0 && <p>Nothing waits for its turn.</p>}
+          </section>
+          <section className="card rows">
+            <header><h2>Needed more than one try <span>{retried.length}</span></h2></header>
+            <ul>{retried.slice(0, RETRIED_ROWS).map((line) => <li key={line.id}><Line line={line} note={plainError(line.failures.at(-1)?.error ?? line.lastError ?? "")} time={formatDay(line.createdAt)} /></li>)}</ul>
+          </section>
+        </div>
+        <div className="board-side">
+          <section className="card panel">
+            <header><h2><TriangleAlert /> {dead.length ? "Gave up, waits for a person" : "Nothing gave up"}</h2></header>
+            {dead.map((line) => <GaveUp key={line.id} line={line} />)}
+          </section>
+        </div>
+      </div>
     </div>
   );
 }
 
-/** One step, try by try, until it worked or gave up. */
-function Tries({ line }: { line: Queue["dead"][number] }) {
-  // The same failure again and again is told once.
-  const failures = [...Map.groupBy(line.failures, ({ error }) => error)].map(([error, same]) => ({ error, at: same.at(-1)!.at, times: same.length }));
+/** A step in the queue, with what went wrong before. */
+function Line({ line: { runId, workflowId, workflowTitle, claimId, stepTitle }, note, time }: { line: Queue["due"][number]; note: string | null; time: string }) {
   return (
-    <li>
-      <Link className="card" href={`/runs/${line.runId}`}>
-        <b><ProcessIcon id={line.workflowId} /> {line.stepTitle}</b>
-        <small>{line.claimId}, {formatDay(line.createdAt)}</small>
-        <ol>
-          {failures.map(({ at, error, times }) => <li key={at}><X /><span>{plainError(error)}{times > 1 && <b>, {times} times</b>}</span><time>{formatTime(at)}</time></li>)}
-          {line.status === "done" && line.finishedAt && <li data-worked><Check /><span>Worked</span><time>{formatTime(line.finishedAt)}</time></li>}
-        </ol>
-      </Link>
-    </li>
+    <Link href={`/runs/${runId}`}>
+      <i><ProcessIcon id={workflowId} /></i>
+      <span><b>{stepTitle}</b><small>{claimId}, {note || workflowTitle.toLowerCase()}</small></span>
+      <span className="rows-end">{time}</span>
+    </Link>
+  );
+}
+
+/** One step that ran out of tries, and each failure on the way. */
+function GaveUp({ line: { runId, claimId, stepTitle, createdAt, failures } }: { line: Queue["dead"][number] }) {
+  // The same failure again and again is told once.
+  const kinds = [...Map.groupBy(failures, ({ error }) => error)].map(([error, same]) => ({ error, at: same.at(-1)!.at, times: same.length }));
+  return (
+    <Link className="slab gave-up" href={`/runs/${runId}`}>
+      <p><b>{claimId}</b> <span>{formatDay(createdAt)}</span></p>
+      <strong>{stepTitle}</strong>
+      {kinds.map(({ error, at, times }) => <p key={at}><em>{plainError(error)}{times > 1 && `, ${times} times`}</em> <span>{formatTime(at)}</span></p>)}
+    </Link>
   );
 }

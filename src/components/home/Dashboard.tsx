@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import type { Home } from "@/server/views/home";
 import { DayChart } from "./DayChart";
-import { Figures } from "./Figures";
+import { HomeFigures } from "./HomeFigures";
 import { PaymentCard } from "./PaymentCard";
 import { RunTable } from "./RunTable";
 
@@ -23,13 +23,13 @@ export function Dashboard({ home }: { home: Home }) {
   }
 
   return (
-    <div className="home">
-      <div className="home-work">
-        <Figures home={home} />
+    <div className="board">
+      <div className="board-work">
+        <HomeFigures home={home} />
         <DayChart days={home.days} runs={home.runs} today={home.today} shown={day} onShow={setDay} />
         <RunTable home={home} day={day} openRunId={payments[index]?.runId} onPayment={openPayment} onClear={() => setDay(null)} />
       </div>
-      <div className="home-payment" ref={card}><PaymentCard payments={payments} index={index} decisions={decisions} onMove={setPosition} /></div>
+      <div className="board-side" ref={card}><PaymentCard payments={payments} index={index} decisions={decisions} onMove={setPosition} /></div>
     </div>
   );
 }

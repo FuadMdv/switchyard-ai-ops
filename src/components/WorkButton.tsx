@@ -12,7 +12,7 @@ export function WorkButton({ hasWork }: { hasWork: boolean }) {
   return (
     <div className="work">
       {answer && <span className={error ? "bad" : "quiet"} role="status">{answer}</span>}
-      <button className="btn btn-primary" disabled={isSending || !hasWork} onClick={async () => setDone((await send<{ stepsDone: number }>("/api/queue/tick"))?.stepsDone ?? null)}><Play /> Run what is due</button>
+      <button className="btn" disabled={isSending || !hasWork} onClick={async () => setDone((await send<{ stepsDone: number }>("/api/queue/tick"))?.stepsDone ?? null)}><Play /> Run what is due</button>
     </div>
   );
 }

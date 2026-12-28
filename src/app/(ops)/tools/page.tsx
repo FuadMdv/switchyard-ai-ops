@@ -1,4 +1,4 @@
-import { ToolCard } from "@/components/tools/ToolCard";
+import { ToolBoard } from "@/components/tools/ToolBoard";
 import { capitalize, countWord } from "@/lib/words";
 import { platform, toolsView, workflowsView } from "@/server";
 import "./tools.css";
@@ -14,9 +14,7 @@ export default async function ToolsPage() {
   return (
     <div className="page">
       <header className="page-head"><h1>{capitalize(`${countWord(paying)} of ${countWord(tools.length)} tools can move money`)}</h1></header>
-      <ul className="tools">
-        {byReach.map((tool) => <ToolCard key={tool.name} tool={tool} usedBy={workflows.filter(({ id }) => tool.allowedIn.includes(id)).map(({ title }) => title)} />)}
-      </ul>
+      <ToolBoard tools={byReach.map((tool) => ({ ...tool, usedBy: workflows.filter(({ id }) => tool.allowedIn.includes(id)).map(({ title }) => title) }))} />
     </div>
   );
 }
