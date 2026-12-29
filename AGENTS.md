@@ -11,6 +11,8 @@ Read `SPEC.md` first.
 - Do not type totals. Compute them in a view.
 - Viewers must not receive customer data, not even in JSON.
 - A change to a store rule needs both `memory-store.ts` and `sql-store.ts`. `tests/engine.test.ts` runs on both.
+- Every page calls `currentPerson()`, also when it does not need the name: a layout does not protect the pages under it.
+- `src/server/company.ts` runs the engine on the company's tables, `src/server/platform.ts` the demo. The code between them is shared.
 - All people, companies and claims are invented. No real-looking phone numbers.
 
 Before you finish: `npx tsc --noEmit`, `npm run lint`, `npm test`, `npm run eval`.

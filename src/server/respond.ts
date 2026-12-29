@@ -3,14 +3,14 @@ import { Refusal } from "@/lib/refusal";
 import type { Person } from "@/lib/types";
 import { changePlatform, platform, type Platform } from "./platform";
 import { createService } from "./service";
-import { currentPerson } from "./session";
+import { requirePerson } from "./session";
 
 type Context = { person: Person; platform: Platform; service: ReturnType<typeof createService> };
 
 type Action = (context: Context) => Promise<unknown>;
 
 const run = async (action: Action, opened: Platform) =>
-  action({ person: await currentPerson(), platform: opened, service: createService(opened) });
+  action({ person: await requirePerson(), platform: opened, service: createService(opened) });
 
 /** Runs a route that only reads, as the signed-in person. */
 export const respond = (action: Action) => answer(async () => run(action, await platform()));
@@ -19,7 +19,7 @@ export const respond = (action: Action) => answer(async () => run(action, await 
 export const respondAndSave = (action: Action) => answer(() => changePlatform((opened) => run(action, opened)));
 
 /** Turns refusals and bad input into answers a person can read. */
-async function answer(work: () => Promise<unknown>) {
+export async function answer(work: () => Promise<unknown>) {
   try {
     return Response.json(await work());
   } catch (error) {

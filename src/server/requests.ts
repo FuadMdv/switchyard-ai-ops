@@ -49,4 +49,8 @@ export const releaseSchema = z.discriminatedUnion("kind", [
 ]);
 
 export const compareSchema = z.object({ before: z.string().max(20), after: z.string().max(20) });
+export const signInSchema = z.strictObject({
+  email: z.string().trim().min(3, "Write your email.").max(200),
+  password: z.string().min(1, "Write your password.").max(200),
+});
 export const sessionSchema = z.strictObject({ personId: z.string().max(40) });

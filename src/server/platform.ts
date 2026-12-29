@@ -1,33 +1,23 @@
-import { claudeProvider } from "@/ai/claude";
-import type { ModelProvider } from "@/ai/model-provider";
-import { recordedProvider } from "@/ai/recorded";
-import { recordings } from "@/ai/recordings";
 import type { EngineDeps } from "@/engine/deps";
-import { mayCallClaude } from "@/lib/claude-limit";
 import { officeClock } from "@/lib/clock";
+import { companyDatabase } from "@/lib/company-database";
 import { database, postgresState, type SharedState } from "@/lib/shared-state";
 import { createCompanyRecords, type CompanyRecords } from "@/mcp/company-records";
 import { connectInProcess } from "@/mcp/in-process";
 import { memoryStore } from "@/store/memory-store";
 import { workflows } from "@/workflows";
+import { companyDeps } from "./company";
+import { chooseModels } from "./models";
 import { buildSeed, countingIds, type PlatformState } from "./seed/build";
 import { claimFiles } from "./seed/claims";
 import { policies } from "./seed/policies";
 
-export type Platform = { deps: EngineDeps; company: CompanyRecords };
+export type Platform = { deps: EngineDeps };
+/** The demo, whose pretend claims system tests can look into. */
+type DemoPlatform = Platform & { company: CompanyRecords };
 type Options = Partial<Pick<EngineDeps, "clock" | "random" | "models">>;
 
-export const hasApiKey = () => Boolean(process.env.ANTHROPIC_API_KEY);
-
-function chooseModels(): ModelProvider {
-  const recorded = recordedProvider(recordings);
-  if (!hasApiKey()) return recorded;
-  const claude = claudeProvider();
-  // Past the daily limit the recorded answers take over. Each answer says where it came from.
-  return { source: "live", ask: async (request) => ((await mayCallClaude()) ? claude : recorded).ask(request) };
-}
-
-function openPlatform(state: PlatformState, { clock = officeClock(), random = Math.random, models = chooseModels() }: Options = {}): Platform {
+function openPlatform(state: PlatformState, { clock = officeClock(), random = Math.random, models = chooseModels() }: Options = {}): DemoPlatform {
   const company = createCompanyRecords(claimFiles, policies, clock, state.books);
   return {
     company,
@@ -45,6 +35,11 @@ const openShared = (state: SharedPlatform) => openPlatform(state, { clock: offic
 
 // Pages and API routes are bundled apart, so the shared copy lives on the global object.
 const shared = globalThis as typeof globalThis & { switchyard?: Promise<Platform>; switchyardState?: SharedState<SharedPlatform> };
+/** On the company's own tables nothing is held in memory, so there is nothing to load or save around the work. */
+const onTables = (): Platform | null => {
+  const db = companyDatabase();
+  return db && { deps: companyDeps(db, chooseModels()) };
+};
 const inMemory = () => (shared.switchyard ??= createPlatform());
 const sharedState = () => {
   const db = database();
@@ -53,12 +48,16 @@ const sharedState = () => {
 
 /** The platform to look at. */
 export async function platform(): Promise<Platform> {
+  const company = onTables();
+  if (company) return company;
   const state = sharedState();
   return state ? openShared(await state.read()) : inMemory();
 }
 
 /** The platform for work that changes something. What it changed is saved when the work is done. */
 export async function changePlatform<T>(work: (platform: Platform) => Promise<T>): Promise<T> {
+  const company = onTables();
+  if (company) return work(company);
   const state = sharedState();
   return state ? state.change((current) => work(openShared(current))) : work(await inMemory());
 }

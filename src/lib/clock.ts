@@ -11,6 +11,9 @@ export function officeClock(startedAt = Date.now()): Clock {
   return { now: () => new Date(Math.min(Date.parse(NOW) + Date.now() - startedAt, last)) };
 }
 
+/** The real time, for a company that works on its own tables. */
+export const realClock: Clock = { now: () => new Date() };
+
 /** A clock moved by hand, for tests and for building the example data. */
 export function manualClock(start: string) {
   let current = Date.parse(start);

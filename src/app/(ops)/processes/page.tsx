@@ -5,12 +5,12 @@ import { StepTrack } from "@/components/processes/StepTrack";
 import { ProcessIcon } from "@/components/ProcessIcon";
 import { formatDollars } from "@/lib/format";
 import { formatCost } from "@/lib/words";
-import { platform, toolsView, workflowsView } from "@/server";
+import { currentPerson, platform, toolsView, workflowsView } from "@/server";
 import "./processes.css";
 
 /** Who does each step, and where does the way split? */
 export default async function ProcessesPage({ searchParams }: { searchParams: Promise<{ id?: string }> }) {
-  const [{ id }, opened] = await Promise.all([searchParams, platform()]);
+  const [{ id }, opened] = await Promise.all([searchParams, platform(), currentPerson()]);
   const [{ workflows, paymentLimitCents }, tools] = await Promise.all([workflowsView(opened), toolsView(opened)]);
   const process = workflows.find((item) => item.id === id) ?? workflows.find((item) => item.id === "estimate-review")!;
   const pays = process.steps.some(({ kind }) => kind === "approval");

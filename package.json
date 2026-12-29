@@ -11,7 +11,10 @@
     "lint": "eslint .",
     "test": "vitest run",
     "eval": "tsx evals/run.ts",
-    "mcp": "tsx src/mcp/stdio.ts"
+    "mcp": "tsx src/mcp/stdio.ts",
+    "db:setup": "tsx scripts/setup-database.ts",
+    "account": "tsx scripts/save-account.ts",
+    "worker": "tsx scripts/worker.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

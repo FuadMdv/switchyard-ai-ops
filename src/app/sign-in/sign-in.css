@@ -1,0 +1,6 @@
+.sign-in { display: grid; place-items: center; min-height: 100dvh; padding: 24px; }
+.sign-in-form { display: grid; gap: 18px; width: min(380px, 100%); }
+.sign-in-form h1 { display: flex; align-items: center; gap: 12px; margin: 0 0 10px; font-size: 28px; font-weight: 500; letter-spacing: -0.03em; }
+.sign-in-form label { display: grid; gap: 8px; color: var(--ink-2); }
+.sign-in-form .input { color: var(--ink); }
+.sign-in-form .btn { width: 100%; }

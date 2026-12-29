@@ -1,5 +1,7 @@
 # Switchyard
 
+[![Checks](https://github.com/FuadMdv/switchyard-ai-ops/actions/workflows/checks.yml/badge.svg)](https://github.com/FuadMdv/switchyard-ai-ops/actions/workflows/checks.yml)
+
 An internal platform where a company runs and controls its AI agents. The example company, Pellbrook Mutual, handles home-insurance claims. It is invented, and so are its people, claims and policies.
 
 An agent here is a workflow with fixed steps: ask a model, use a tool, choose a branch, wait for a person. The model reads and writes. Code decides what happens next and when money moves.
@@ -43,6 +45,25 @@ npm run lint
 
 No key is needed. Without one, model answers come from recorded files. To use Claude, set `ANTHROPIC_API_KEY`; `npm run eval -- --live` runs the evals against it and costs money.
 
+## For a company: its own tables and accounts
+
+The demo needs no sign-in, and a visitor can look at it as any of the example people. With `COMPANY_DATABASE_URL` set, the
+switch between people is gone: everybody signs in with an email and a password, and everything is kept in the tables of
+`supabase/migrations`. Any Postgres works; on a plain one the setup adds the few parts of Supabase the tables expect.
+
+```
+export COMPANY_DATABASE_URL=postgres://...
+npm run db:setup -- --example     # tables, example people and their history, moved to end today
+npm run account -- graham graham@pellbrook.example
+npm run build && npm start
+npm run worker                    # in another terminal; start as many as you like
+```
+
+- Passwords are saved as scrypt hashes, session tokens as SHA-256 hashes. A session lasts 12 hours, and a new password ends all of them.
+- After five wrong passwords the account waits 15 minutes. Whoever knows an email can cause that wait on purpose.
+- There is no screen for accounts and no "forgot password": both go through `npm run account`.
+- `tests/company.test.ts` runs in memory with PGlite, and in GitHub Actions on a Postgres 17 server with an ordinary user.
+
 ## The public demo
 
 On a host with several servers the demo needs one Postgres database, or each server would show its own data.
@@ -60,11 +81,10 @@ does without a key.
 
 - **Recorded answers were written by hand.** They were not captured from a model. Their token counts and response times are estimates. They test our code. Pass rates, costs and model comparisons in the example say nothing about how well a model does.
 - **Live Claude has never been called from this project.** The client is tested with the real SDK and a pretend network.
-- **The app keeps its data in memory,** or in one row for the public demo. The full Postgres store passes the same engine tests, but only in PGlite, and the app is not wired to it.
-- **Sign-in is a stand-in.** A cookie names one of the example people, and anyone can change it. Roles are checked on the server, but real use needs real sign-in.
-- **There is no worker process.** Work is done when someone acts, or when `POST /api/queue/tick` is called.
+- **The public demo keeps its data in one row,** or in memory. The company's tables are for a real installation; no company runs on them yet.
+- **The demo has no worker process.** There, work is done when someone acts, or when `POST /api/queue/tick` is called. On the company's tables, `npm run worker` does it.
 - **The company's records and payments are pretend.** The one-payment promise depends on the other system honoring the key.
 - **Budgets cover runs, not evals.** Prices were read from the [official page](https://platform.claude.com/docs/en/about-claude/pricing) on December 23, 2026. That page gives no start date, so the list is applied from December 1.
-- **The date is fixed** at December 23, 2026, and the clock stops at the end of that day.
+- **The date of the demo is fixed** at December 23, 2026, and its clock stops at the end of that day. On the company's tables the time is real.
 
 More detail is in [SPEC.md](SPEC.md). Why it is built this way: [docs/DECISIONS.md](docs/DECISIONS.md).

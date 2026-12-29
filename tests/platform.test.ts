@@ -5,7 +5,7 @@ import { manualClock, NOW, officeDay } from "@/lib/clock";
 import { seededRandom } from "@/lib/random";
 import { WORKFLOW_IDS } from "@/lib/types";
 import { DEFAULT_PERSON } from "@/server/people";
-import { createPlatform, type Platform } from "@/server/platform";
+import { createPlatform } from "@/server/platform";
 import { createService } from "@/server/service";
 import { approvalsView } from "@/server/views/approvals";
 import { homeView } from "@/server/views/home";
@@ -24,7 +24,7 @@ const open = async () => {
   return { clock, platform: await createPlatform({ clock, random: seededRandom(1), models: recordedProvider(recordings) }) };
 };
 
-let platform: Platform;
+let platform: Awaited<ReturnType<typeof createPlatform>>;
 beforeAll(async () => void ({ platform } = await open()));
 
 const sum = (values: number[]) => values.reduce((total, value) => total + value, 0);

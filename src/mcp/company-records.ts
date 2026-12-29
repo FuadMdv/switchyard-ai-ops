@@ -92,8 +92,17 @@ export function createCompanyRecords(files: ClaimFile[], policies: Policy[], clo
       return receipt;
     },
 
+    /** Takes over the books of the example. */
+    restore(books: CompanyBooks) {
+      books.payments.forEach((payment, key) => payments.set(key, payment));
+      books.letters.forEach((letter, key) => letters.set(key, letter));
+    },
+
     payments: () => [...payments.values()].map(({ receipt }) => receipt),
     letters: () => [...letters.values()],
   };
 }
 export type CompanyRecords = ReturnType<typeof createCompanyRecords>;
+
+/** Opens the records for one call. In a database this is one transaction. */
+export type OpenRecords = <T>(work: (records: CompanyRecords) => T) => Promise<T>;

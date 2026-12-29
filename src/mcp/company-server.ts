@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { z } from "zod";
-import { ToolFailure, type CompanyRecords } from "./company-records";
+import { ToolFailure, type CompanyRecords, type OpenRecords } from "./company-records";
 import { claimSchema, letterDraftSchema, paymentSchema, policySchema } from "./company-schemas";
 
 /** Lets tests and the example data break a call before it happens, or lose the reply after it happened. */
@@ -13,13 +13,18 @@ export type CallHooks = {
 const claimId = z.string().regex(/^PB-\d{4}$/, "A claim number looks like PB-4401");
 const idempotencyKey = z.string().min(8).max(120).describe("Repeat the same key to retry without doing the work twice");
 
-export function createCompanyServer(records: CompanyRecords, hooks: CallHooks = {}) {
+export function createCompanyServer(company: CompanyRecords | OpenRecords, hooks: CallHooks = {}) {
+  const open: OpenRecords = typeof company === "function" ? company : async (work) => work(company);
   const server = new McpServer({ name: "pellbrook-claims", version: "1.0.0" });
 
-  function answer(tool: string, args: Record<string, unknown>, work: () => Record<string, unknown>): CallToolResult {
+  async function answer(
+    tool: string,
+    args: Record<string, unknown>,
+    work: (records: CompanyRecords) => Record<string, unknown>,
+  ): Promise<CallToolResult> {
     try {
       hooks.before?.(tool, args);
-      const structuredContent = work();
+      const structuredContent = await open(work);
       hooks.after?.(tool, args);
       return { structuredContent, content: [{ type: "text", text: JSON.stringify(structuredContent) }] };
     } catch (error) {
@@ -38,7 +43,7 @@ export function createCompanyServer(records: CompanyRecords, hooks: CallHooks = 
       outputSchema: claimSchema,
       annotations: { readOnlyHint: true },
     },
-    (args) => answer("look_up_claim", args, () => records.claim(args.claimId)),
+    (args) => answer("look_up_claim", args, (records) => records.claim(args.claimId)),
   );
 
   server.registerTool(
@@ -50,7 +55,7 @@ export function createCompanyServer(records: CompanyRecords, hooks: CallHooks = 
       outputSchema: policySchema,
       annotations: { readOnlyHint: true },
     },
-    (args) => answer("look_up_policy", args, () => records.policy(args.policyNumber)),
+    (args) => answer("look_up_policy", args, (records) => records.policy(args.policyNumber)),
   );
 
   server.registerTool(
@@ -67,7 +72,7 @@ export function createCompanyServer(records: CompanyRecords, hooks: CallHooks = 
       outputSchema: letterDraftSchema,
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true },
     },
-    (args) => answer("draft_letter", args, () => records.draftLetter(args)),
+    (args) => answer("draft_letter", args, (records) => records.draftLetter(args)),
   );
 
   server.registerTool(
@@ -84,7 +89,7 @@ export function createCompanyServer(records: CompanyRecords, hooks: CallHooks = 
       outputSchema: paymentSchema,
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true },
     },
-    (args) => answer("issue_payment", args, () => records.issuePayment(args)),
+    (args) => answer("issue_payment", args, (records) => records.issuePayment(args)),
   );
 
   return server;

@@ -3,12 +3,13 @@ import { Figure, Figures } from "@/components/Figures";
 import { ProcessIcon } from "@/components/ProcessIcon";
 import { SpendColumns } from "@/components/spend/SpendColumns";
 import { formatCost, formatDay, modelName } from "@/lib/words";
-import { platform, spendView } from "@/server";
+import { currentPerson, platform, spendView } from "@/server";
 import "./spend.css";
 
 /** What do the models cost, and where does it go? */
 export default async function SpendPage() {
-  const spend = await spendView(await platform());
+  const [opened] = await Promise.all([platform(), currentPerson()]);
+  const spend = await spendView(opened);
   const byCost = <Group extends { dollars: number }>(groups: Group[]) => groups.filter(({ dollars }) => dollars > 0).sort((a, b) => b.dollars - a.dollars);
   const noon = (day: string) => `${day}T12:00:00Z`;
   const views = [

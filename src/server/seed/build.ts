@@ -14,7 +14,7 @@ import { officeTime } from "./office-time";
 import { policies } from "./policies";
 
 const FIRST_NUMBER = { run: 1001, task: 1, call: 1, approval: 201, release: 1, eval: 1 };
-const PREFIX = { run: "RUN", task: "T", call: "C", approval: "AP", release: "R", eval: "EV" };
+export const PREFIX = { run: "RUN", task: "T", call: "C", approval: "AP", release: "R", eval: "EV" };
 
 export type NextIds = typeof FIRST_NUMBER;
 

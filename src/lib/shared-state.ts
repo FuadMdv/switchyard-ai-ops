@@ -85,11 +85,13 @@ export function sharedStore<T, Store extends object>(state: SharedState<T>, open
   });
 }
 
-function connect(url: string): Db {
+export function connect(url: string): Db {
   // Outside this computer the connection is always encrypted.
   const isLocal = ["localhost", "127.0.0.1"].includes(new URL(url).hostname);
   // Supabase's pooler does not support prepared statements.
-  const sql = postgres(url, { prepare: false, max: 5, ssl: isLocal ? false : "require" });
+  // We send JSON as text already, so the client must not wrap it in quotes a second time.
+  const json = { to: 114, from: [114, 3802], serialize: (text: string) => text, parse: (text: string) => JSON.parse(text) };
+  const sql = postgres(url, { prepare: false, max: 5, ssl: isLocal ? false : "require", types: { json }, onnotice: () => {} });
   const on = (client: postgres.Sql | postgres.TransactionSql): Query => (text, values = []) =>
     client.unsafe(text, values as postgres.ParameterOrJSON<never>[]) as unknown as Promise<Record<string, unknown>[]>;
   return { query: on(sql), transaction: (work) => sql.begin((tx) => work(on(tx))) as Promise<never> };

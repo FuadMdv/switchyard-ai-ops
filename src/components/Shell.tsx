@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, type ReactNode } from "react";
 import type { Person } from "@/lib/types";
 import { PersonSwitch } from "./PersonSwitch";
+import { SignOut } from "./SignOut";
 
 type Item = { href: string; label: string; icon: ReactNode };
 
@@ -23,7 +24,13 @@ const GROUPS: { title: string; items: Item[] }[] = [
   { title: "Money", items: [{ href: "/spend", label: "Spend", icon: <Wallet /> }] },
 ];
 
-type ShellProps = { waiting: number; person: Person; people: Person[]; children: ReactNode };
+type ShellProps = {
+  waiting: number;
+  person: Person;
+  /** Null when people sign in for real. Then nobody can look at it as somebody else. */
+  people: Person[] | null;
+  children: ReactNode;
+};
 
 export function Shell({ waiting, person, people, children }: ShellProps) {
   const path = usePathname();
@@ -44,7 +51,7 @@ export function Shell({ waiting, person, people, children }: ShellProps) {
       <aside className="side">
         <div className="brand"><i><TrainTrack /></i><span><b>Switchyard</b><small>Pellbrook Mutual</small></span></div>
         <nav>{GROUPS.map(({ title, items }) => <div key={title}><h2>{title}</h2>{items.map(link)}</div>)}</nav>
-        <PersonSwitch person={person} people={people} />
+        {people ? <PersonSwitch person={person} people={people} /> : <SignOut person={person} />}
       </aside>
       <main>{children}</main>
       <nav className="tabbar" ref={tabs}>{GROUPS.flatMap(({ items }) => items).map(link)}</nav>
