@@ -15,6 +15,7 @@ An agent here is a workflow with fixed steps: ask a model, use a tool, choose a 
 - **A queue.** Leases, retries with growing random pauses, a limit on attempts, and a place for runs that need a person.
 - **One payment, even after a retry.** The company's system knows each payment by a key made from the run and the step.
 - **Approvals.** Payments over $5,000 wait for an approver who did not ask for them. The approval belongs to one exact amount and expires after 24 hours.
+- **Approvals in Slack.** A payment that waits appears in a channel with Approve and Reject. A press goes through the same rules as the screen.
 - **Budgets.** Each workflow has a daily limit. A run stops before a model call that could go over it.
 - **Prompt versions and evals.** A version never changes. It goes live only if it passes today's questions at least as well as the one in use.
 - **History.** Every step, call, retry and decision, with customer data and secrets removed.
@@ -43,7 +44,7 @@ npx tsc --noEmit
 npm run lint
 ```
 
-No key is needed. Without one, model answers come from recorded files. To use Claude, set `ANTHROPIC_API_KEY`; `npm run eval -- --live` runs the evals against it and costs money.
+No key is needed. Without one, model answers come from recorded files. To use Claude, set `ANTHROPIC_API_KEY`; `npm run eval -- --live` runs the evals against it, costs money, and writes accuracy, time and cost to `evals/RESULTS.md`.
 
 ## For a company: its own tables and accounts
 
@@ -64,6 +65,21 @@ npm run worker                    # in another terminal; start as many as you li
 - There is no screen for accounts and no "forgot password": both go through `npm run account`.
 - `tests/company.test.ts` runs in memory with PGlite, and in GitHub Actions on a Postgres 17 server with an ordinary user.
 
+### Approvals in Slack
+
+The worker posts every payment that waits into one channel and writes the result into the message once somebody has decided, in
+Slack or on the screen.
+
+1. Create a Slack app from `slack-app.json`, with your address in `request_url`, and install it. It asks for one right: `chat:write`.
+2. Set `SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`, `SLACK_CHANNEL` and `APP_URL` for the app and the worker, and invite the app to the channel.
+3. Say who is who: `npm run slack:link -- graham U012ABCDEF`.
+
+- Every press carries the fingerprint of the exact payment. If the amount changed since, the press is refused and the person is told why.
+- Only people linked by an administrator can decide. A Slack name or email proves nothing here.
+- The endpoint takes only requests with Slack's signature that are less than five minutes old.
+- The message holds the amount, the claim number and the reason. The customer's name and the claim text stay out of the channel.
+- If a worker dies between sending and saving, the message can appear twice. The payment still goes out once.
+
 ## The public demo
 
 On a host with several servers the demo needs one Postgres database, or each server would show its own data.
@@ -81,6 +97,7 @@ does without a key.
 
 - **Recorded answers were written by hand.** They were not captured from a model. Their token counts and response times are estimates. They test our code. Pass rates, costs and model comparisons in the example say nothing about how well a model does.
 - **Live Claude has never been called from this project.** The client is tested with the real SDK and a pretend network.
+- **The Slack part is tested with a pretend Slack,** and with the signature example from Slack's own documentation. It has not run in a real workspace yet.
 - **The public demo keeps its data in one row,** or in memory. The company's tables are for a real installation; no company runs on them yet.
 - **The demo has no worker process.** There, work is done when someone acts, or when `POST /api/queue/tick` is called. On the company's tables, `npm run worker` does it.
 - **The company's records and payments are pretend.** The one-payment promise depends on the other system honoring the key.

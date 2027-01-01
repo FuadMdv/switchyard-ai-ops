@@ -19,3 +19,6 @@ day with a run is shown.
 
 **A list keeps what you chose beside it.** A payment, a run and a tool open in the panel on the right, so nobody loses
 their place in the list. The full history of a run has its own page, one press away.
+
+**Slack shows approvals, it does not keep them.** The worker compares the open requests with the messages it has sent and
+brings Slack in line. So it does not matter where a decision was made, and when Slack is away nothing is lost.

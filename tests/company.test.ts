@@ -1,9 +1,8 @@
-import { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 import { recordedProvider } from "@/ai/recorded";
 import { recordings } from "@/ai/recordings";
 import { NOW } from "@/lib/clock";
-import { connect, type Db, type Query } from "@/lib/shared-state";
+import type { Db } from "@/lib/shared-state";
 import { endSession, personIdOf, saveAccount, signIn } from "@/server/accounts";
 import { claimsSystem, companyDeps } from "@/server/company";
 import { people } from "@/server/people";
@@ -15,21 +14,8 @@ import { overview } from "@/server/views/overview";
 import { fillTables } from "@/store/fill-tables";
 import { workUntilIdle } from "@/engine/worker";
 import { migrate } from "../scripts/database";
+import { openEmptyDatabase } from "./support/company-database";
 import { person } from "./support/engine";
-
-/** PGlite, or an empty Postgres server when TEST_DATABASE_URL names one. CI runs both. */
-async function openEmptyDatabase(): Promise<Db> {
-  if (process.env.TEST_DATABASE_URL) {
-    const db = connect(process.env.TEST_DATABASE_URL);
-    await migrate(db, (sql) => db.query(sql));
-    return db;
-  }
-  const pg = new PGlite();
-  const on = (client: Pick<PGlite, "query">): Query => async (text, values) => (await client.query<Record<string, unknown>>(text, values)).rows;
-  const db: Db = { query: on(pg), transaction: (work) => pg.transaction((tx) => work(on(tx as unknown as PGlite))) as Promise<never> };
-  await migrate(db, (sql) => pg.exec(sql));
-  return db;
-}
 
 const EMAIL = "marisol@pellbrook.example";
 const PASSWORD = "a long test password";

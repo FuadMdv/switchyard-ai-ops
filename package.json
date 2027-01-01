@@ -14,6 +14,7 @@
     "mcp": "tsx src/mcp/stdio.ts",
     "db:setup": "tsx scripts/setup-database.ts",
     "account": "tsx scripts/save-account.ts",
+    "slack:link": "tsx scripts/link-slack.ts",
     "worker": "tsx scripts/worker.ts"
   },
   "dependencies": {
